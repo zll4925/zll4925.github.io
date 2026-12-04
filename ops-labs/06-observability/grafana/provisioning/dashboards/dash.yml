@@ -1,0 +1,14 @@
+# 仪表盘自动加载：把 JSON 文件放进 dashboards 目录即可
+apiVersion: 1
+
+providers:
+  - name: "Ops Labs"
+    orgId: 1
+    folder: "Ops Labs"
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30     # 改了 JSON 30 秒后自动生效，不用重启
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/provisioning/dashboards
+      foldersFromFilesStructure: false

@@ -1,0 +1,121 @@
+# GitHub Actions 流水线
+# 放到仓库的 .github/workflows/ci.yml
+# 四个阶段：测试 → 构建镜像 → 推送 → 部署
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+
+jobs:
+  # ---------- 阶段 1：测试（快，先失败先省时间） ----------
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: 语法检查
+        run: python -m compileall -q app/
+
+      - name: 单元测试
+        run: |
+          if [ -d tests ]; then pip install pytest && pytest -q; else echo "无测试，跳过"; fi
+
+      - name: 构建 Dockerfile 语法检查（不推送）
+        run: docker build --check .
+
+  # ---------- 阶段 2+3：构建并推送 ----------
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    # 只在 push 到 main 或打 tag 时推送，PR 只构建不推
+    if: github.event_name == 'push'
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: 登录镜像仓库
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 计算镜像标签
+        id: meta
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+          else
+            TAG="sha-$(echo $GITHUB_SHA | cut -c1-7)"
+          fi
+          echo "tag=$TAG" >> $GITHUB_OUTPUT
+
+      - name: 构建并推送
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          # 同时打两个标签：一个精确版本，一个 latest
+          tags: |
+            ${{ env.IMAGE }}:${{ steps.meta.outputs.tag }}
+            ${{ env.IMAGE }}:latest
+          # 层缓存，第二次构建快很多
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          # 构建后扫描漏洞（需要仓库开启 code scanning）
+          provenance: true
+          sbom: true
+
+      - name: 镜像体积报告
+        run: |
+          docker buildx imagetools inspect ${{ env.IMAGE }}:${{ steps.meta.outputs.tag }}
+
+  # ---------- 阶段 4：部署 ----------
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    # 只在 main 分支部署；生产建议加 environment + 人工审批
+    if: github.ref == 'refs/heads/main'
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 配置 kubeconfig
+        run: |
+          mkdir -p ~/.kube
+          echo "${{ secrets.KUBE_CONFIG }}" | base64 -d > ~/.kube/config
+          chmod 600 ~/.kube/config
+
+      - name: 更新镜像并等待就绪
+        run: |
+          kubectl set image deploy/demo-api -n demo \
+            api=${{ env.IMAGE }}:${{ needs.build.outputs.tag }}
+          kubectl rollout status deploy/demo-api -n demo --timeout=120s
+
+      - name: 失败自动回滚
+        if: failure()
+        run: kubectl rollout undo deploy/demo-api -n demo
+
+      - name: 冒烟测试
+        run: |
+          kubectl port-forward -n demo svc/demo-api 8000:80 &
+          sleep 3
+          curl -fsS localhost:8000/healthz || exit 1

@@ -1,0 +1,10 @@
+---
+# 角色默认变量 —— 优先级最低，可被 inventory / playbook / 命令行覆盖
+http_port: 8080
+server_name: "lab.local"
+nginx_worker_processes: "auto"
+app_dir: /opt/labapp
+app_user: labapp
+allowed_ports:
+  - "{{ http_port }}"
+  - "22"

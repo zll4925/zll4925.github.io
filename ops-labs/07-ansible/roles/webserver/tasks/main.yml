@@ -1,0 +1,84 @@
+---
+# 每个任务都必须是"可重复执行而不产生副作用"的
+# 判断标准：同样的状态再跑一次，应该报 ok 而不是 changed
+
+- name: 安装 nginx 和基础工具
+  ansible.builtin.apt:
+    name:
+      - nginx
+      - curl
+      - ca-certificates
+    state: present
+  tags: [nginx, packages]
+
+- name: 创建应用用户（已存在则跳过）
+  ansible.builtin.user:
+    name: "{{ app_user }}"
+    system: true
+    shell: /usr/sbin/nologin
+    create_home: false
+    state: present
+  tags: [users]
+
+- name: 创建应用目录
+  ansible.builtin.file:
+    path: "{{ app_dir }}"
+    state: directory
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: "0755"
+  tags: [dirs]
+
+- name: 渲染 nginx 站点配置
+  ansible.builtin.template:
+    src: site.conf.j2
+    dest: /etc/nginx/sites-available/lab.conf
+    owner: root
+    group: root
+    mode: "0644"
+    # 先校验语法再落盘，避免把 nginx 配置搞坏导致整个服务起不来
+    validate: "nginx -t -c /etc/nginx/nginx.conf"
+  notify: reload nginx
+  tags: [nginx, config]
+
+- name: 启用站点（软链接）
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/lab.conf
+    dest: /etc/nginx/sites-enabled/lab.conf
+    state: link
+  notify: reload nginx
+  tags: [nginx, config]
+
+- name: 移除默认站点（避免抢 80 端口）
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: reload nginx
+  tags: [nginx, config]
+
+- name: 渲染首页
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: "{{ app_dir }}/index.html"
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: "0644"
+  tags: [content]
+
+- name: 确保 nginx 已启动并开机自启
+  ansible.builtin.systemd:
+    name: nginx
+    state: started
+    enabled: true
+  tags: [nginx, service]
+
+- name: 用 ufw 放行端口（如果装了 ufw）
+  community.general.ufw:
+    rule: allow
+    port: "{{ item }}"
+    proto: tcp
+  loop: "{{ allowed_ports }}"
+  when: ansible_facts.get('ansible_ufw_status', 'inactive') == 'active'
+  tags: [firewall]
+  # 注意：ufw 模块属于 community.general 集合，需要
+  #   ansible-galaxy collection install community.general

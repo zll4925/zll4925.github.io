@@ -1,0 +1,20 @@
+# ============================================================
+# 反面教材 —— 先构建这个，看看它有多大
+# 五个典型错误，注释标出了每个错在哪
+# ============================================================
+
+# 错误 1：用完整版基础镜像。python:3.12 约 1.0GB，slim 只有 130MB
+FROM python:3.12
+
+# 错误 2：apt 装完不清理缓存，白白多出几百 MB
+RUN apt-get update && apt-get install -y curl vim git net-tools
+
+# 错误 3：没有 WORKDIR，文件散落在根目录
+COPY . /app
+
+# 错误 4：用 root 运行
+# （不写 USER 就是 root，这是默认值，也是最危险的默认值）
+
+# 错误 5：shell 形式启动，PID 1 是 /bin/sh，信号传不到 python
+# docker stop 会等 10 秒超时后 SIGKILL，数据来不及落盘
+CMD python /app/app/main.py

@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MySQL Labs · 8 个可运行的数据库实验</title>
+<style>
+:root{
+  --paper:#fbfaf8;--card:#fff;--ink:#171717;--ink2:#4a4a4a;--ink3:#8a8580;
+  --line:#e8e4dd;--line2:#f2efea;--accent:#c0392b;--accent-soft:#fdf0ee;
+  --ok:#1a7f37;--warn:#a06000;--shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.04);
+}
+[data-theme="dark"]{
+  --paper:#141414;--card:#1c1c1c;--ink:#ececec;--ink2:#b4b4b4;--ink3:#7d7d7d;
+  --line:#2c2c2c;--line2:#232323;--accent:#e05a4a;--accent-soft:#2a1a18;
+  --ok:#4ec97a;--warn:#e0a54a;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.75;
+  font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--accent);text-decoration:none}
+code{font-family:"SF Mono",Menlo,Consolas,monospace;background:var(--line2);
+  padding:1px 6px;border-radius:4px;font-size:.87em;color:var(--accent)}
+pre{background:#1f2328;color:#e6edf3;padding:14px 18px;border-radius:10px;overflow:auto;
+  font-size:12.8px;line-height:1.7;margin:10px 0 0}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+pre .cm{color:#7d8b99}
+
+.bar{position:sticky;top:0;z-index:50;height:56px;display:flex;align-items:center;gap:18px;
+  padding:0 28px;background:color-mix(in srgb,var(--paper) 86%,transparent);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:15px;display:flex;align-items:center;gap:9px}
+.brand i{width:9px;height:9px;border-radius:2px;background:var(--accent)}
+.brand span{color:var(--ink3);font-weight:400;font-size:13px}
+.bar .navr{margin-left:auto;display:flex;align-items:center;gap:16px}
+.bar .back{font-size:13.5px;color:var(--ink2)}
+.bar .back:hover{color:var(--accent)}
+.tbtn{border:1px solid var(--line);background:var(--card);color:var(--ink2);width:34px;height:34px;
+  border-radius:8px;cursor:pointer;font-size:15px;display:grid;place-items:center}
+.tbtn:hover{border-color:var(--accent);color:var(--accent)}
+
+.wrap{max-width:960px;margin:0 auto;padding:0 28px}
+.hero{padding:64px 0 36px;border-bottom:1px solid var(--line)}
+.kicker{font-size:12px;letter-spacing:.22em;color:var(--accent);font-weight:700;margin-bottom:14px}
+h1{font-family:Georgia,"Songti SC",serif;font-size:clamp(32px,5vw,46px);margin:0 0 16px;
+  letter-spacing:.01em;line-height:1.2;font-weight:800}
+.hero p{font-size:16px;color:var(--ink2);max-width:680px;margin:0 0 26px}
+.setup{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;
+  box-shadow:var(--shadow)}
+.setup b{font-size:13px;letter-spacing:.04em;color:var(--accent)}
+.setup .req{display:flex;gap:26px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin-top:10px}
+.setup .req span b{color:var(--ink);font-weight:600;letter-spacing:0}
+
+.lab{padding:44px 0;border-bottom:1px solid var(--line);scroll-margin-top:74px}
+.lab-h{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+.lab-no{font-family:Georgia,serif;font-size:13px;color:var(--accent);font-weight:700;letter-spacing:.1em}
+.lab-h h2{font-size:21px;margin:0;letter-spacing:-.01em}
+.lab-d{font-size:14px;color:var(--ink2);margin:0 0 14px;max-width:760px}
+.lab-meta{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--ink3);margin-bottom:14px}
+.lab-meta em{font-style:normal;color:var(--accent);font-weight:600}
+.check{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--ok);
+  border-radius:8px;padding:12px 16px;font-size:13.2px;color:var(--ink2);margin-top:14px}
+.check b{color:var(--ok);font-size:12px;letter-spacing:.06em;display:block;margin-bottom:4px}
+.check ul{margin:4px 0 0;padding-left:18px}
+.check li{margin:2px 0}
+.out{background:var(--accent-soft);border-radius:8px;padding:10px 14px;font-size:13px;
+  color:var(--ink2);margin-top:12px}
+.out b{color:var(--accent)}
+
+.foot{padding:40px 0 70px;font-size:13px;color:var(--ink3)}
+.foot table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12.8px}
+.foot th,.foot td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+.foot th{color:var(--ink2);font-weight:600;font-size:12px;letter-spacing:.04em}
+@media(max-width:640px){.wrap{padding:0 18px}.hero{padding:40px 0 26px}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="brand"><i></i>MySQL Labs<span>· 8 个实验</span></div>
+  <div class="navr"><a class="back" href="../ops-portal/index.html">全文检索</a><a class="back" href="../index.html">← 首页</a></div>
+  <button class="tbtn" id="theme" title="切换主题">◐</button>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="kicker">MYSQL · INNODB · OPERATIONS</div>
+    <h1>不装 MySQL，<br>也能把内核跑一遍</h1>
+    <p>八个实验全部用 Python 标准库实现：自己模拟 B+ 树的页分裂、自己实现 MVCC 的可见性判断、
+       自己写等待图做死锁检测。目的是把「机制」跑通，而不是把「软件」装上。</p>
+    <div class="setup">
+      <b>环境要求</b>
+      <div class="req">
+        <span><b>Python</b> ≥ 3.9</span>
+        <span><b>依赖</b> 零第三方库</span>
+        <span><b>总耗时</b> 约 10 秒</span>
+        <span><b>不需要</b> MySQL / Docker / 磁盘 IO</span>
+      </div>
+      <pre><code><span class="cm"># 一次跑完八个实验</span>
+python run_all.py
+
+<span class="cm"># 先看这台机器能跑哪几个</span>
+python 00-setup/check-env.py</code></pre>
+    </div>
+  </div>
+
+  <!-- 1 -->
+  <div class="lab" id="lab1">
+    <div class="lab-h"><span class="lab-no">LAB 01</span><h2>页分裂：自增主键 vs UUID</h2></div>
+    <p class="lab-d">模拟 10 万行插入，对比自增 BIGINT、有序 UUIDv7、随机 BIGINT、随机 UUID 四种主键。
+       统计叶子页数、填充率、分裂次数、以及「每次插入移动多少行」。</p>
+    <div class="lab-meta"><span>对应 <em>第 3 章</em></span><span>数据 <em>10 万行</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab1-btree/btree.py</code></pre>
+    <div class="out"><b>实测：</b>分裂次数几乎一样（671 vs 965），但自增主键移动 <b>0 行</b>，
+      随机主键每次移动 <b>0.73 行</b>。填充率 100% vs 69.7%（ln2 的数学结果）。
+      含 3 个二级索引后，随机 UUID 占用是自增的 <b>2.05 倍</b>。</div>
+    <div class="check"><b>验收标准</b>
+      <ul><li>自增填充率 &gt; 95%，随机填充率落在 65%~72%</li>
+      <li>自增主键分裂时移动 0 行</li>
+      <li>随机 UUID 磁盘占用 &gt; 自增的 1.6 倍</li>
+      <li>所有主键类型的树高 ≤ 4</li></ul></div>
+  </div>
+
+  <!-- 2 -->
+  <div class="lab" id="lab2">
+    <div class="lab-h"><span class="lab-no">LAB 02</span><h2>索引成本估算器</h2></div>
+    <p class="lab-d">给定表大小、行宽、索引列宽，算「走索引 + 回表」和「全表扫」各自的页数，
+       用二分法找出临界点。再看缓存命中率怎么影响它。</p>
+    <div class="lab-meta"><span>对应 <em>第 4、5 章</em></span><span>规模 <em>1000 万行</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab2-index/index_cost.py
+python lab2-index/index_cost.py --rows 50000000 --cache-hit 0.99</code></pre>
+    <div class="out"><b>实测：</b>只算 IO 时临界点 <b>6.0%</b>；算上逐行判断条件的 CPU 后抬到 <b>17.3%</b>；
+      回表缓存命中率 99% 时到 <b>35.5%</b>。所以「20%~30% 就不走索引」不是定值。</div>
+    <div class="check"><b>验收标准</b>
+      <ul><li>只算 IO 的临界点 &lt; 15%</li>
+      <li>算上 CPU 的临界点在 10%~40% 之间</li>
+      <li>覆盖索引成本低于回表方案</li>
+      <li>缓存命中率越高，临界点越高</li></ul></div>
+  </div>
+
+  <!-- 3 -->
+  <div class="lab" id="lab3">
+    <div class="lab-h"><span class="lab-no">LAB 03</span><h2>MVCC 版本链与 Read View</h2></div>
+    <p class="lab-d">把第 8 章的六条可见性规则实现成代码，然后跑五个场景：RR vs RC、
+       读自己的未提交修改、删除后仍可见、长事务让版本链暴涨、快照读 vs 当前读。</p>
+    <div class="lab-meta"><span>对应 <em>第 8 章</em></span><span>用例 <em>12 条</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab3-mvcc/mvcc.py</code></pre>
+    <div class="out"><b>实测：</b>12/12 通过。RR 下两次读都是 100（复用 View），RC 下第二次读到 200
+      （重建 View）。1 个长事务 + 5000 个短事务，版本链涨到 <b>5,001</b> 条。</div>
+    <div class="check"><b>验收标准</b>
+      <ul><li>RR 两次读相同，RC 两次读不同</li>
+      <li>自己未提交的修改可见（creator 规则）</li>
+      <li>删除后旧事务仍读到旧值</li>
+      <li>快照读不幻读，当前读看到新行</li></ul></div>
+  </div>
+
+  <!-- 4 -->
+  <div class="lab" id="lab4">
+    <div class="lab-h"><span class="lab-no">LAB 04</span><h2>锁范围推演 + 死锁检测</h2></div>
+    <p class="lab-d">第一部分：给定 8 种 WHERE 条件，算出锁住哪些间隙、哪些插入会阻塞。
+       第二部分：实现等待图和环检测，复现四种死锁模式。</p>
+    <div class="lab-meta"><span>对应 <em>第 9、10 章</em></span><span>检查项 <em>11 条</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab4-lock/lock.py</code></pre>
+    <div class="out"><b>实测：</b>11/11 通过。<code>&gt;=10</code> 锁 <code>(5,10]</code>，插入 8 会阻塞；
+      <code>&gt;10</code> 不锁，插入 8 不阻塞。<b>间隙锁之间互不冲突</b> —— 这是最容易推演错的地方。</div>
+    <div class="check"><b>验收标准</b>
+      <ul><li>唯一索引等值命中只有记录锁</li>
+      <li>唯一索引等值不命中只有间隙锁</li>
+      <li>相反顺序更新 → 检测到环；相同顺序 → 无死锁</li>
+      <li>无索引时全表所有间隙被锁</li></ul></div>
+  </div>
+
+  <!-- 5 -->
+  <div class="lab" id="lab5">
+    <div class="lab-h"><span class="lab-no">LAB 05</span><h2>复制延迟模拟</h2></div>
+    <p class="lab-d">主库 2000 tps 写 30 秒，从库分别用单线程、按库并行、按行集合并行重放。
+       三种负载：分散行、热点行（秒杀）、多库。</p>
+    <div class="lab-meta"><span>对应 <em>第 14、15 章</em></span><span>事务 <em>6 万个</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab5-repl/repl.py</code></pre>
+    <div class="out"><b>实测：</b>分散行场景单线程 P90 <b>113.5s</b>，按行集合并行 <b>0ms</b>；
+      热点行场景最优也只能压到 <b>23.0s</b> —— 因为改的是同一行，加线程没用。</div>
+    <div class="check"><b>验收标准</b>
+      <ul><li>单线程 P90 &gt; 5 秒（必然堆积）</li>
+      <li>分散行：按行集合并行把 P90 压到 10% 以下</li>
+      <li>热点行：最优并行仍然追不上</li>
+      <li>多库：按库并行把 P90 压到 40% 以下</li></ul></div>
+  </div>
+
+  <!-- 6 -->
+  <div class="lab" id="lab6">
+    <div class="lab-h"><span class="lab-no">LAB 06</span><h2>慢查询日志分析器</h2></div>
+    <p class="lab-d">解析 25,200 条慢日志，做指纹聚合，然后按「总耗时」和「单次耗时」两种口径排序，
+       对比结论差异。每条 SQL 给出诊断建议。</p>
+    <div class="lab-meta"><span>对应 <em>第 19 章</em></span><span>日志 <em>25,200 条</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab6-slowlog/slowlog.py
+python lab6-slowlog/slowlog.py --file /var/log/mysql/slow.log   <span class="cm"># 分析真实日志</span></code></pre>
+    <div class="out"><b>实测：</b>6 条指纹，总耗时 13,070s。按单次排第 1 的深分页（6.5s/次）
+      按总耗时只排第 5；总耗时第 1 的那条单次只要 3.2s，优化它收益是前者 <b>3 倍</b>。</div>
+    <div class="check"><b>验收标准</b>
+      <ul><li>指纹聚合后条数少于原始条数</li>
+      <li>总耗时第 1 的单次耗时不是最高</li>
+      <li>扫描/返回比 &gt; 1000 能自动识别为索引问题</li>
+      <li>RAND()、深分页、IN+ORDER BY 都能识别</li></ul></div>
+  </div>
+
+  <!-- 7 -->
+  <div class="lab" id="lab7">
+    <div class="lab-h"><span class="lab-no">LAB 07</span><h2>备份与时间点恢复</h2></div>
+    <p class="lab-d">模拟 26 小时的写入、一次误删 5 万行、38 分钟后才发现。
+       然后真的执行一次「恢复全备 → 重放到误删前 → 跳过 → 继续重放」，并逐行校验。</p>
+    <div class="lab-meta"><span>对应 <em>第 22 章</em></span><span>事件 <em>10 万个</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab7-backup/backup.py</code></pre>
+    <div class="out"><b>实测：</b>跳过误删后 100,199 行，与期望完全一致；不跳过则误删前的
+      <b>94,319 行全部消失</b>。RTO = 30 分钟全备 + 1 分钟重放。</div>
+    <div class="check"><b>验收标准</b>
+      <ul><li>跳过误删后行数等于期望</li>
+      <li>不跳过会丢掉误删前的全部历史数据</li>
+      <li>说明为什么不能用 --start-datetime</li>
+      <li>RTO 超过全备耗时（重放也要时间）</li></ul></div>
+  </div>
+
+  <!-- 8 -->
+  <div class="lab" id="lab8">
+    <div class="lab-h"><span class="lab-no">LAB 08</span><h2>分片路由与扩容迁移量</h2></div>
+    <p class="lab-d">20 万个键，4 个库扩到 5 个库。对比取模、一致性哈希、范围分片、预分片四种算法
+       各自要搬多少数据、分布是否均匀、有没有写入热点。</p>
+    <div class="lab-meta"><span>对应 <em>第 23 章</em></span><span>键 <em>20 万个</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab8-shard/shard.py</code></pre>
+    <div class="out"><b>实测：</b>取模要搬 <b>80.0%</b>，一致性哈希 19.2%，范围分片 12.5%，
+      预分片 20.3%。但范围分片扩容后新写入 <b>100% 打到同一个库</b> —— 这是它的代价。</div>
+    <div class="check"><b>验收标准</b>
+      <ul><li>取模迁移 &gt; 70%，且至少是一致性哈希的 3 倍</li>
+      <li>一致性哈希 / 预分片迁移约 1/N</li>
+      <li>范围分片只裂一个区间，迁移约 1/(2N)</li>
+      <li>范围分片存在写入热点</li></ul></div>
+  </div>
+
+  <div class="foot">
+    <b style="color:var(--ink2)">三个刻意的取舍</b>
+    <table>
+      <tr><th>不做</th><th>原因</th></tr>
+      <tr><td>连真实 MySQL</td><td>目的是理解机制，不是替代它；有真库时直接看 <code>EXPLAIN</code> 和 <code>data_locks</code> 更准</td></tr>
+      <tr><td>复刻 InnoDB 源码</td><td>模拟器只保留能产生现象的部分，比如页分裂策略、六条可见性规则</td></tr>
+      <tr><td>把参数写死</td><td>所有常量都是带注释的函数，改一下就能看结论怎么变（见 README 末尾）</td></tr>
+    </table>
+    <p style="margin-top:22px">配套读物：<a href="../mysql-book/MySQL运维深度手册.html">《MySQL 运维深度手册》</a>
+       · 返回 <a href="../index.html">知识库首页</a></p>
+  </div>
+</div>
+
+<script>
+(function(){
+  var root=document.documentElement, btn=document.getElementById('theme');
+  var saved=localStorage.getItem('mysql-labs-theme');
+  if(saved) root.setAttribute('data-theme',saved);
+  btn.addEventListener('click',function(){
+    var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+    root.setAttribute('data-theme',next);
+    localStorage.setItem('mysql-labs-theme',next);
+  });
+})();
+</script>
+</body>
+</html>

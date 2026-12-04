@@ -1,0 +1,54 @@
+# 故意写坏的规则集 —— 用来验证检查器能抓到多少问题
+groups:
+  - name: bad-examples
+    rules:
+      - alert: ApiHighErrorRate
+        expr: |
+          sum(rate(http_requests_total{status=~"5.."}[5m]))
+          / sum(rate(http_requests_total[5m])) > 0.05
+
+      - alert: RequestSpike
+        expr: irate(http_requests_total[1m]) > 1000
+        for: 0s
+        labels:
+          severity: critical
+
+      - alert: LatencyHigh
+        expr: histogram_quantile(0.99, rate(http_request_duration_seconds_bucket[5m])) > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "延迟高"
+
+      - alert: TopErrors
+        expr: topk(5, rate(http_requests_total{status=~"5.."}[5m])) > 10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "错误最多的 5 个实例"
+
+      - alert: WrongAggOrder
+        expr: rate(sum by (job) (qps_total)[1m]) > 100
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "先 sum 后 rate"
+
+      - alert: MemoryRate
+        expr: rate(node_memory_MemAvailable_bytes[5m]) > 0.1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "内存速率"
+
+      - alert: DatabaseDown
+        expr: mysql_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "数据库不可达"

@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model Labs · 8 个可运行的模型实验</title>
+<style>
+:root{
+  --paper:#fbfaf8;--card:#fff;--ink:#171717;--ink2:#4a4a4a;--ink3:#8a8580;
+  --line:#e8e4dd;--line2:#f2efea;--accent:#c0392b;--accent-soft:#fdf0ee;
+  --ok:#1a7f37;--warn:#a06000;--shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.04);
+}
+[data-theme="dark"]{
+  --paper:#141414;--card:#1c1c1c;--ink:#ececec;--ink2:#b4b4b4;--ink3:#7d7d7d;
+  --line:#2c2c2c;--line2:#232323;--accent:#e05a4a;--accent-soft:#2a1a18;
+  --ok:#4ec97a;--warn:#e0a54a;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.75;
+  font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--accent);text-decoration:none}
+code{font-family:"SF Mono",Menlo,Consolas,monospace;background:var(--line2);
+  padding:1px 6px;border-radius:4px;font-size:.87em;color:var(--accent)}
+pre{background:#1f2328;color:#e6edf3;padding:14px 18px;border-radius:10px;overflow:auto;
+  font-size:12.8px;line-height:1.7;margin:10px 0 0}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+pre .cm{color:#7d8b99}
+
+.bar{position:sticky;top:0;z-index:50;height:56px;display:flex;align-items:center;gap:18px;
+  padding:0 28px;background:color-mix(in srgb,var(--paper) 86%,transparent);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:15px;display:flex;align-items:center;gap:9px}
+.brand i{width:9px;height:9px;border-radius:2px;background:var(--accent)}
+.brand span{color:var(--ink3);font-weight:400;font-size:13px}
+.bar .navr{margin-left:auto;display:flex;align-items:center;gap:16px}
+.bar .back{font-size:13.5px;color:var(--ink2)}
+.bar .back:hover{color:var(--accent)}
+.tbtn{border:1px solid var(--line);background:var(--card);color:var(--ink2);width:34px;height:34px;
+  border-radius:8px;cursor:pointer;font-size:15px;display:grid;place-items:center}
+.tbtn:hover{border-color:var(--accent);color:var(--accent)}
+
+.wrap{max-width:960px;margin:0 auto;padding:0 28px}
+.hero{padding:64px 0 36px;border-bottom:1px solid var(--line)}
+.kicker{font-size:12px;letter-spacing:.22em;color:var(--accent);font-weight:700;margin-bottom:14px}
+h1{font-family:Georgia,"Songti SC",serif;font-size:clamp(32px,5vw,46px);margin:0 0 16px;
+  letter-spacing:.01em;line-height:1.2;font-weight:800}
+.hero p{font-size:16px;color:var(--ink2);max-width:660px;margin:0 0 26px}
+.setup{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;
+  box-shadow:var(--shadow)}
+.setup b{font-size:13px;letter-spacing:.04em;color:var(--accent)}
+.setup .req{display:flex;gap:26px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin-top:10px}
+.setup .req span b{color:var(--ink);font-weight:600;letter-spacing:0}
+
+.lab{padding:44px 0;border-bottom:1px solid var(--line)}
+.lab-h{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+.lab-no{font-family:Georgia,serif;font-size:13px;color:var(--accent);font-weight:700;letter-spacing:.1em}
+.lab-h h2{font-size:21px;margin:0;letter-spacing:-.01em}
+.lab-d{font-size:14px;color:var(--ink2);margin:0 0 16px;max-width:740px}
+.lab-meta{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--ink3);margin-bottom:16px}
+.lab-meta em{font-style:normal;color:var(--accent);font-weight:600}
+.check{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--ok);
+  border-radius:0 8px 8px 0;padding:14px 18px;font-size:13.5px;color:var(--ink2);margin-top:14px}
+.check b{color:var(--ok);font-size:12px;letter-spacing:.08em;display:block;margin-bottom:4px}
+.note{border-left-color:var(--warn)}
+.note b{color:var(--warn)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+.mini{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.mini h3{margin:0 0 6px;font-size:14px}
+.mini p{margin:0;font-size:13px;color:var(--ink2)}
+footer{padding:40px 0 70px;font-size:13px;color:var(--ink3)}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.hero{padding:44px 0 28px}}
+@media print{.bar,.tbtn{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="brand"><i></i>Model Labs<span>· 8 个可运行实验</span></div>
+  <div class="navr"><a class="back" href="../ops-portal/index.html">全文检索</a><a class="back" href="../index.html">← 首页</a></div>
+  <button class="tbtn">◐</button>
+</div>
+
+<div class="wrap">
+
+<div class="hero">
+  <div class="kicker">MODEL DEVELOPMENT · HANDS ON</div>
+  <h1>把模型开发的每一步<br>亲手跑一遍</h1>
+  <p>配套《AI 模型开发深度手册》。书里讲原理，这里让你把它跑出来、把它搞坏、再修好。八个实验里有六个不需要 GPU，在 8GB 内存的笔记本上就能完整做完。</p>
+  <div class="setup">
+    <b>三步开始</b>
+    <pre><code>python -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install -r requirements.txt
+python 00-setup/check-env.py   <span class="cm"># 先跑这个，它会告诉你哪些实验能跑</span></code></pre>
+    <div class="req">
+      <span>CPU 实验 <b>1 2 3 4 6 7 8</b></span>
+      <span>需要 GPU <b>5</b></span>
+      <span>全部耗时 <b>约 1 小时</b></span>
+    </div>
+  </div>
+</div>
+
+<div class="lab">
+  <div class="lab-h"><span class="lab-no">LAB 01</span><h2>从脏数据到能训的表</h2></div>
+  <p class="lab-d">1200 行合成数据，含缺失、重复行、异常值、高基数类别，还有一个故意埋的泄漏列。四步清洗分别打分，让你看见每一步值多少个点。</p>
+  <div class="lab-meta"><span>耗时 <em>10 秒</em></span><span>依赖 numpy pandas sklearn</span><span>对应第 4 章</span></div>
+  <pre><code>python lab1-data/pipeline.py
+python lab1-data/pipeline.py --keep-leak   <span class="cm"># 保留泄漏列，看 AUC 虚高到 1.0</span></code></pre>
+  <div class="check"><b>验收</b>AUC &gt; 0.75；内存下降 60% 以上；能说出 <code>cancel_reason</code> 为什么必须丢——它是流失之后才产生的记录。</div>
+</div>
+
+<div class="lab">
+  <div class="lab-h"><span class="lab-no">LAB 02</span><h2>过拟合与正则化</h2></div>
+  <p class="lab-d">300 样本 × 100 特征，只有 10 个真有信息，另有 5% 标签被故意翻转。用单棵决策树制造教科书式过拟合，再把树的叶子拆开看容量到底被限制在哪。</p>
+  <div class="lab-meta"><span>耗时 <em>15 秒</em></span><span>可选 matplotlib 出图</span><span>对应第 10、14 章</span></div>
+  <pre><code>python lab2-overfit/overfit.py
+python lab2-overfit/overfit.py --plot      <span class="cm"># 输出学习曲线</span></code></pre>
+  <div class="check note"><b>这轮的关键结论</b>差距从 0.305 压到 0.079，但测试 AUC 只从 0.695 动到 0.719。因为剩下的是标签噪声（不可约误差），正则化治方差，治不了噪声。</div>
+</div>
+
+<div class="lab">
+  <div class="lab-h"><span class="lab-no">LAB 03</span><h2>手写反向传播</h2></div>
+  <p class="lab-d">不用 autograd，两层网络全部梯度自己推。先用有限差分校验推导对不对（相对误差 1e-9），再用四条命令复现四种失败模式。</p>
+  <div class="lab-meta"><span>耗时 <em>1 秒</em></span><span>只需 numpy sklearn</span><span>对应第 11、12 章</span></div>
+  <pre><code>python lab3-backprop/bp_numpy.py              <span class="cm"># 准确率 ~92%</span>
+python lab3-backprop/bp_numpy.py --gradcheck  <span class="cm"># 数值梯度校验</span>
+python lab3-backprop/bp_numpy.py --init zero  <span class="cm"># 对称性 → 停在 10%</span>
+python lab3-backprop/bp_numpy.py --lr 10      <span class="cm"># 大学习率 → 卡死/NaN</span></code></pre>
+  <div class="check"><b>验收</b>梯度校验相对误差 &lt; 1e-4；四个失败模式都能复现并解释机制；能说清「为什么 lr=10 是卡死而不是 NaN」。</div>
+</div>
+
+<div class="lab">
+  <div class="lab-h"><span class="lab-no">LAB 04</span><h2>五个训练 bug</h2></div>
+  <p class="lab-d">纯 numpy 实现，<strong>不需要装 torch</strong>。五个 bug 分别是：不清零梯度、验证没关 dropout、双重 softmax、学习率过大、保存了未释放的激活。</p>
+  <div class="lab-meta"><span>耗时 <em>20 秒</em></span><span>零额外依赖</span><span>对应第 12 章</span></div>
+  <pre><code>python lab4-bugs/bugs_numpy.py --bug all</code></pre>
+  <div class="check note"><b>最阴的一个</b><code>keep-graph</code> 的准确率完全正常（94.2%），只有内存在涨（23MB）。这类 bug 最难发现，因为指标看起来毫无问题。</div>
+</div>
+
+<div class="lab">
+  <div class="lab-h"><span class="lab-no">LAB 05</span><h2>LoRA 微调</h2></div>
+  <p class="lab-d">20 条运维领域问答，让通用模型学会你的答法。刻意不用 SFTTrainer，而是自己写 label mask——「哪些 token 参与 loss」是微调里最容易搞错的一步。</p>
+  <div class="lab-meta"><span>需要 <em>GPU</em></span><span>16GB 显存（1.5B 模型）</span><span>对应第 18 章</span></div>
+  <pre><code>python lab5-lora/prepare_data.py     <span class="cm"># 数据体检，不需要 GPU</span>
+python lab5-lora/train_lora.py       <span class="cm"># 训练</span>
+python lab5-lora/eval_format.py --pred before.jsonl --pred2 after.jsonl --ref data/val.jsonl</code></pre>
+  <div class="check"><b>验收</b>可训练参数 &lt; 1%；loss 从 ~2.0 降到 ~0.8；格式正确率提升 20 个点以上。注意看 label mask 比例，如果是 0% 说明 mask 没生效。</div>
+</div>
+
+<div class="lab">
+  <div class="lab-h"><span class="lab-no">LAB 06</span><h2>RAG 检索与量化改进</h2></div>
+  <p class="lab-d">21 篇运维文档、33 个「换一种说法」的问题。四轮改进全部用 numpy 实现，不装 faiss 也能跑出真实的召回率。</p>
+  <div class="lab-meta"><span>耗时 <em>3 秒</em></span><span>只需 numpy</span><span>对应第 21 章</span></div>
+  <pre><code>python lab6-rag/eval_recall.py
+python lab6-rag/eval_recall.py --k 1     <span class="cm"># 更严格</span></code></pre>
+  <div class="check note"><b>第 ④ 轮是负收益</b>切分改进 +9.1 个点，rerank 持平，BM25 混合 <strong>−3 个点</strong>。21 篇语料上 BM25 单独只有 0.939，比 TF-IDF 弱，融合时把排对的结果挤了下去。「业界最佳实践」在你的数据上可能是有害的。</div>
+</div>
+
+<div class="lab">
+  <div class="lab-h"><span class="lab-no">LAB 07</span><h2>带工具调用的 Agent</h2></div>
+  <p class="lab-d">一个能查监控、能列服务、会拒绝越权的运维助手。<code>mock</code> 后端用规则模拟决策，离线可跑；换成 <code>openai</code> 时代码路径完全一样。</p>
+  <div class="lab-meta"><span>耗时 <em>1 秒</em></span><span>零依赖</span><span>对应第 22 章</span></div>
+  <pre><code>python lab7-agent/agent.py
+python lab7-agent/agent.py -q "orderservice 的 CPU 是多少"   <span class="cm"># 拼写错误</span></code></pre>
+  <div class="check"><b>核心设计</b>权限边界靠工具清单，不靠 prompt 里的叮嘱。<code>tools.py</code> 里根本没有 <code>restart_service</code>，模型即使"想"重启也没有可调用的东西。</div>
+</div>
+
+<div class="lab">
+  <div class="lab-h"><span class="lab-no">LAB 08</span><h2>部署、压测与回滚</h2></div>
+  <p class="lab-d">把模型包成 FastAPI 服务，用标准库写压测（不装 locust），再演练一次模型热更新和回滚。三个容易做错的点都标了注释。</p>
+  <div class="lab-meta"><span>耗时 <em>1 分钟</em></span><span>fastapi uvicorn</span><span>对应第 24 章</span></div>
+  <pre><code>python lab8-serving/train_and_dump.py
+cd lab8-serving &amp;&amp; uvicorn app:app --port 8000
+python lab8-serving/loadtest.py -n 2000 -c 20</code></pre>
+  <div class="check note"><b>实测</b>并发 1 → QPS 312、P50 3ms；并发 50 → QPS 349、P50 135ms。吞吐卡在 370 不动，延迟涨了 45 倍——这就是排队饱和。<strong>再加并发只会让用户等更久。</strong></div>
+</div>
+
+<div class="lab" style="border-bottom:none">
+  <div class="lab-h"><span class="lab-no">TOOLS</span><h2>两个每次上线都会用到的脚本</h2></div>
+  <div class="grid">
+    <div class="mini">
+      <h3>eval_report.py · 评测报告</h3>
+      <p>AUC / PR-AUC / KS、概率校准、阈值扫描。只看 AUC 会骗人：模型说 80% 会流失、实际只有 40%，按 80% 发挽留券就会亏钱。</p>
+    </div>
+    <div class="mini">
+      <h3>drift_check.py · 漂移检测</h3>
+      <p>逐列算 PSI，区分「真实业务变化」和「埋点出错」——这两件事的处理方式完全不同。</p>
+    </div>
+  </div>
+  <pre><code>python scripts/eval_report.py --model lab8-serving/artifacts/model.pkl
+python scripts/drift_check.py --ref train.csv --cur today.csv</code></pre>
+</div>
+
+<footer>
+  源文件在 <code>model-labs/</code>，每个实验一个目录，各自有 README 写明验收标准。<br>
+  配套教程：<a href="../model-book/AI模型开发深度手册.html">AI 模型开发深度手册</a> · 第 25 章是这八个实验的讲解。
+</footer>
+
+</div>
+
+<script>
+const t = localStorage.getItem('ml-labs-theme');
+if (t) document.documentElement.dataset.theme = t;
+document.querySelector('.tbtn').onclick = () => {
+  const h = document.documentElement;
+  h.dataset.theme = h.dataset.theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('ml-labs-theme', h.dataset.theme);
+};
+</script>
+</body>
+</html>

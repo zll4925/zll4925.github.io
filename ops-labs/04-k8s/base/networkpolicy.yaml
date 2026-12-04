@@ -1,0 +1,53 @@
+# 默认拒绝所有入站，再按需放行 —— 这是 NetworkPolicy 的正确起手式
+# 注意：需要 CNI 支持（Calico/Cilium 支持；kind 默认的 kindnet 不支持，会静默失效）
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: demo
+spec:
+  podSelector: {}              # 空选择器 = 选中本命名空间所有 Pod
+  policyTypes: [Ingress]
+---
+# 允许 ingress-nginx 访问 api
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-from-ingress
+  namespace: demo
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: demo-api
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: demo-api   # 允许自己人互调
+      ports:
+        - protocol: TCP
+          port: 8000
+---
+# 允许 Prometheus 抓指标
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-prometheus
+  namespace: demo
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: demo-api
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+      ports:
+        - protocol: TCP
+          port: 8000

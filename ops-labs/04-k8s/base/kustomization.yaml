@@ -1,0 +1,22 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: demo
+
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+  - hpa-pdb.yaml
+  # networkpolicy.yaml 需要 CNI 支持，kind 默认不支持，默认不启用
+  # - networkpolicy.yaml
+
+commonLabels:
+  app.kubernetes.io/part-of: ops-labs
+  app.kubernetes.io/managed-by: kustomize
+
+images:
+  - name: demo-api
+    newTag: "1.0"

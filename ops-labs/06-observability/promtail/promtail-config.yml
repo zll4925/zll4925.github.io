@@ -1,0 +1,60 @@
+# Promtail：把容器日志送进 Loki
+# 用 docker_sd_configs 自动发现容器，不用手写路径
+server:
+  http_listen_port: 9080
+  grpc_listen_port: 0
+  log_level: warn
+
+positions:
+  # 记录"读到哪了"，重启后从断点继续，不会重复也不会漏
+  filename: /tmp/positions.yaml
+
+clients:
+  - url: http://loki:3100/loki/api/v1/push
+    batchwait: 1s
+    batchsize: 1048576
+    backoff_config:
+      min_period: 500ms
+      max_period: 5m
+      max_retries: 10
+
+scrape_configs:
+  - job_name: docker
+    docker_sd_configs:
+      - host: unix:///var/run/docker.sock
+        refresh_interval: 10s
+    relabel_configs:
+      # 容器名去掉开头的 /
+      - source_labels: ["__meta_docker_container_name"]
+        regex: "/(.*)"
+        target_label: "container"
+      # 从容器 label 取服务名（compose 里的 service 标签）
+      - source_labels: ["__meta_docker_container_label_com_docker_compose_service"]
+        target_label: "service"
+      # 保留 stdout / stderr 区分
+      - source_labels: ["__meta_docker_container_log_stream"]
+        target_label: "stream"
+      # 只采集带了 logging=promtail 标签的容器，避免把监控组件自己的日志也收进来
+      - source_labels: ["__meta_docker_container_label_logging"]
+        regex: "promtail"
+        action: keep
+    pipeline_stages:
+      # 我们的应用输出的是 JSON 日志，解析出字段变成 label
+      - json:
+          expressions:
+            level: level
+            msg: msg
+            ts: ts
+      - labels:
+          level:          # 变成 label 后才能用 {level="error"} 过滤
+      - timestamp:
+          source: ts
+          format: RFC3339
+          # 解析失败就保留原始时间戳，不要让整条日志丢掉
+          action_on_failure: skip
+      # 兜底：JSON 解析不了的（比如 nginx 的普通文本），保留原文
+      - match:
+          selector: '{service=""}'
+          stages:
+            - labels:
+                level: unknown

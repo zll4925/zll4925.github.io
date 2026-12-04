@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sec Labs · 8 个可运行的安全实验</title>
+<style>
+:root{
+  --paper:#fbfaf8;--card:#fff;--ink:#171717;--ink2:#4a4a4a;--ink3:#8a8580;
+  --line:#e7e2d9;--line2:#f0ece4;--accent:#0b6b5e;--accent-soft:#e6f2ef;
+  --ok:#1a7f37;--warn:#a06000;--shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.04);
+}
+[data-theme="dark"]{
+  --paper:#141414;--card:#1c1c1c;--ink:#ececec;--ink2:#b4b4b4;--ink3:#7d7d7d;
+  --line:#2b3038;--line2:#242830;--accent:#4ecdc0;--accent-soft:#183330;
+  --ok:#4ec97a;--warn:#e0a54a;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.75;
+  font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--accent);text-decoration:none}
+code{font-family:"SF Mono",Menlo,Consolas,monospace;background:var(--line2);
+  padding:1px 6px;border-radius:4px;font-size:.87em;color:var(--accent)}
+pre{background:#1f2328;color:#e6edf3;padding:14px 18px;border-radius:10px;overflow:auto;
+  font-size:12.8px;line-height:1.7;margin:10px 0 0}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+pre .cm{color:#7d8b99}
+
+.bar{position:sticky;top:0;z-index:50;height:56px;display:flex;align-items:center;gap:18px;
+  padding:0 28px;background:color-mix(in srgb,var(--paper) 86%,transparent);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:15px;display:flex;align-items:center;gap:9px}
+.brand i{width:9px;height:9px;border-radius:2px;background:var(--accent)}
+.brand span{color:var(--ink3);font-weight:400;font-size:13px}
+.bar .navr{margin-left:auto;display:flex;align-items:center;gap:16px}
+.bar .back{font-size:13.5px;color:var(--ink2)}
+.bar .back:hover{color:var(--accent)}
+.tbtn{border:1px solid var(--line);background:var(--card);color:var(--ink2);width:34px;height:34px;
+  border-radius:8px;cursor:pointer;font-size:15px;display:grid;place-items:center}
+.tbtn:hover{border-color:var(--accent);color:var(--accent)}
+
+.wrap{max-width:960px;margin:0 auto;padding:0 28px}
+.hero{padding:64px 0 36px;border-bottom:1px solid var(--line)}
+.kicker{font-size:12px;letter-spacing:.22em;color:var(--accent);font-weight:700;margin-bottom:14px}
+h1{font-family:Georgia,"Songti SC",serif;font-size:clamp(32px,5vw,46px);margin:0 0 16px;
+  letter-spacing:.01em;line-height:1.2;font-weight:800}
+.hero p{font-size:16px;color:var(--ink2);max-width:700px;margin:0 0 26px}
+.setup{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;
+  box-shadow:var(--shadow)}
+.setup b{font-size:13px;letter-spacing:.04em;color:var(--accent)}
+.setup .req{display:flex;gap:26px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin-top:10px}
+.setup .req span b{color:var(--ink);font-weight:600;letter-spacing:0}
+
+.lab{padding:44px 0;border-bottom:1px solid var(--line);scroll-margin-top:74px}
+.lab-h{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+.lab-no{font-family:Georgia,serif;font-size:13px;color:var(--accent);font-weight:700;letter-spacing:.1em}
+.lab-h h2{font-size:21px;margin:0;letter-spacing:-.01em}
+.lab-d{font-size:14px;color:var(--ink2);margin:0 0 14px;max-width:760px}
+.lab-meta{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--ink3);margin-bottom:14px}
+.lab-meta em{font-style:normal;color:var(--accent);font-weight:600}
+.check{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--ok);
+  border-radius:8px;padding:12px 16px;font-size:13.2px;color:var(--ink2);margin-top:14px}
+.check b{color:var(--ok);font-size:12px;letter-spacing:.06em;display:block;margin-bottom:4px}
+.check ul{margin:4px 0 0;padding-left:18px}
+.check li{margin:2px 0}
+.out{background:var(--accent-soft);border-radius:8px;padding:10px 14px;font-size:13px;
+  color:var(--ink2);margin-top:12px}
+.out b{color:var(--accent)}
+
+.foot{padding:40px 0 70px;font-size:13px;color:var(--ink3)}
+.foot table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12.8px}
+.foot th,.foot td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+.foot th{color:var(--ink2);font-weight:600;font-size:12px;letter-spacing:.04em}
+@media(max-width:640px){.wrap{padding:0 18px}.hero{padding:40px 0 26px}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="brand"><i></i>Sec Labs<span>· 8 个实验</span></div>
+  <div class="navr"><a class="back" href="../ops-portal/index.html">全文检索</a><a class="back" href="../index.html">← 首页</a></div>
+  <button class="tbtn" id="theme" title="切换主题">◐</button>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="kicker">AUTH · ACCESS · BOUNDARY · DETECT · RESPOND</div>
+    <h1>不装任何安全工具，<br>也能把攻防的账算清楚</h1>
+    <p>八个实验全部用 Python 标准库实现：自己算密码哈希的成本、自己跑 JWT 的四种验证器、
+       自己给 TLS 配置打分、自己从权限规则推出提权路径、自己数 WAF 规则漏了多少种写法、
+       自己把一次应急的损失算出来。目的是把「为什么这个措施有用」跑成可以看见的数字，
+       而不是记住一句结论。</p>
+    <div class="setup">
+      <b>环境要求</b>
+      <div class="req">
+        <span><b>Python</b> ≥ 3.9</span>
+        <span><b>依赖</b> 零第三方库</span>
+        <span><b>总耗时</b> 约 3 秒</span>
+        <span><b>不需要</b> Docker / root / 网络</span>
+      </div>
+      <pre><code><span class="cm"># 一次跑完八个实验</span>
+python run_all.py
+
+<span class="cm"># 先看这台机器能跑哪几个</span>
+python 00-setup/check-env.py</code></pre>
+    </div>
+  </div>
+
+  <!-- 1 -->
+  <div class="lab" id="lab1">
+    <div class="lab-h"><span class="lab-no">LAB 01</span><h2>密码哈希的成本模型</h2></div>
+    <p class="lab-d">用可解释的成本模型算三件事：单次耗时、穷举一个密码要多久、
+       并发登录要多少核。核心是分清「快哈希」和「慢哈希」两个相反的用途。</p>
+    <div class="lab-meta"><span>对应 <em>第 2 章</em></span><span>参数 <em>cost 10–14</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab1-hash/hash_cost.py</code></pre>
+    <div class="out"><b>实测：</b>cost 10 = <b>60 ms</b>、11 = 120 ms、12 = <b>240 ms</b>，每 +1 翻倍。
+      同一个 8 位纯数字密码，MD5（GPU 并行）<b>8.3 毫秒</b>破完，bcrypt cost 12 要 <b>277.8 天</b>。
+      但 cost 设到 16 时，100 个并发登录要 <b>384 核</b>——安全措施本身成了拒绝服务漏洞。</div>
+    <div class="check"><b>验收标准</b>
+      <ul><li>cost 每 +1 耗时翻倍</li>
+      <li>8 位数字在 MD5 下秒破</li>
+      <li>盐能防彩虹表、不防定向暴力</li>
+      <li>cost 12 落在 50–300 ms 推荐区间</li></ul></div>
+  </div>
+
+  <!-- 2 -->
+  <div class="lab" id="lab2">
+    <div class="lab-h"><span class="lab-no">LAB 02</span><h2>JWT 的三种验证缺陷</h2></div>
+    <p class="lab-d">四种验证器 × 四种 token，跑出一张完整的行为矩阵：
+       不校验 <code>alg</code>、不校验 <code>exp</code>、信任 header 里的 <code>alg</code>，
+       各自会在哪一格翻车。</p>
+    <div class="lab-meta"><span>对应 <em>第 2 章</em></span><span>矩阵 <em>4 × 4</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab2-jwt/jwt_verify.py</code></pre>
+    <div class="out"><b>实测：</b>篡改 payload 的 token 被<b>全部</b>拒绝——签名确实覆盖了它。
+      问题从来不是「签名能被伪造」，而是<b>验证器写错了</b>：三个错误实现全都接受了
+      <code>alg=none</code>，其中两个还接受了过期 token。只有严格实现四格全对。</div>
+    <div class="check"><b>验收标准</b>
+      <ul><li>严格实现只接受正常 token</li>
+      <li>不校验 <code>alg</code> → 接受 <code>alg=none</code></li>
+      <li>不校验 <code>exp</code> → 接受过期 token</li>
+      <li>篡改 payload 全部拒绝</li>
+      <li>信任 header 的 <code>alg</code> → 接受 <code>alg=none</code></li></ul></div>
+  </div>
+
+  <!-- 3 -->
+  <div class="lab" id="lab3">
+    <div class="lab-h"><span class="lab-no">LAB 03</span><h2>TLS 配置评分</h2></div>
+    <p class="lab-d">四种真实世界里的典型配置，从协议、套件、前向保密、证书链、HSTS、OCSP
+       六个维度打分，并逐条列出扣分项——不是给你一个字母，是告诉你那 90 分差在哪。</p>
+    <div class="lab-meta"><span>对应 <em>第 9 章</em></span><span>配置 <em>4 组</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab3-tls/tls_grade.py</code></pre>
+    <div class="out"><b>实测：</b>2010 年的默认配置 <b>10 分（F）</b>，能过合规检查 <b>90 分</b>，
+      认真配 <b>100 分</b>，只开 1.3 也是 <b>100 分</b>。10→90 靠「删」（删废弃协议和弱套件），
+      90→100 靠「加」（HSTS、OCSP、关 Session Ticket）。
+      只开 1.3 的收益最大：RSA 密钥交换、CBC、RC4 在协议层面就不存在了。</div>
+    <div class="check"><b>验收标准</b>
+      <ul><li>默认配置 &lt; 30 分</li>
+      <li>合规配置 ≥ 85 分</li>
+      <li>只开 1.3 判为有前向保密</li>
+      <li>证书链不完整要扣分</li>
+      <li>私钥权限过宽要扣分</li>
+      <li>扣分项能逐条列出</li></ul></div>
+  </div>
+
+  <!-- 4 -->
+  <div class="lab" id="lab4">
+    <div class="lab-h"><span class="lab-no">LAB 04</span><h2>RBAC 求值与提权路径</h2></div>
+    <p class="lab-d">四个 ServiceAccount、七个动作，先算权限矩阵，再从每个权限出发
+       广度优先搜索「到 cluster-admin 还有几跳」。这是「最小权限」最难的一课：
+       每条权限单独看都合理，连起来就是通往 node root 的路。</p>
+    <div class="lab-meta"><span>对应 <em>第 16 章</em></span><span>规模 <em>4 SA × 7 动作</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab4-rbac/rbac.py</code></pre>
+    <div class="out"><b>实测：</b><code>worker</code> 能读 secret，但只有 <code>app-config</code> 一个——
+      这就是 <code>resourceNames</code> 的作用。三条提权路径全部通到 cluster-admin，都是 <b>5 跳</b>：
+      建 Pod → 挂 hostPath → node root → 偷 kubelet 凭证。另外 <code>RoleBinding</code> 不跨命名空间，
+      <code>ci</code> 在 <code>prod</code> 能建 Pod，在 <code>default</code> 是 False。</div>
+    <div class="check"><b>验收标准</b>
+      <ul><li>四个 SA 的权限矩阵符合定义</li>
+      <li><code>worker</code> 只能读指定的那一个 secret</li>
+      <li><code>RoleBinding</code> 不跨命名空间</li>
+      <li>没有任何 SA 被直接绑到 cluster-admin</li>
+      <li>至少三条提权路径可达</li>
+      <li>路径能打印出每一跳</li></ul></div>
+  </div>
+
+  <!-- 5 -->
+  <div class="lab" id="lab5">
+    <div class="lab-h"><span class="lab-no">LAB 05</span><h2>容器逃逸距离</h2></div>
+    <p class="lab-d">五个真实世界里常见的容器配置，按 <code>privileged</code>、capability、
+       敏感挂载、host 命名空间逐项判定「离宿主机 root 还有几步」。
+       不做真实逃逸，只做配置判定。</p>
+    <div class="lab-meta"><span>对应 <em>第 15 章</em></span><span>容器 <em>5 个</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab5-container/escape.py</code></pre>
+    <div class="out"><b>实测：</b>五个容器里 <b>3 个直接逃逸</b>（privileged、挂 docker.sock、
+      挂 <code>/proc</code> + hostPID）、<b>1 个一步逃逸</b>（只加了 <code>SYS_ADMIN</code>）、
+      只有 <b>1 个</b>安全。<code>SYS_ADMIN</code> 就是事实上的 root——很多镜像为了「让它能跑」
+      加上这个，等于把容器变成了虚拟机。</div>
+    <div class="check"><b>验收标准</b>
+      <ul><li>privileged 判为直接逃逸</li>
+      <li>挂 docker.sock 判为直接逃逸</li>
+      <li>hostPID + <code>/proc</code> 判为直接逃逸</li>
+      <li><code>SYS_ADMIN</code> 判为一步逃逸</li>
+      <li>安全配置未发现逃逸路径</li>
+      <li>至少三个能直接逃逸</li></ul></div>
+  </div>
+
+  <!-- 6 -->
+  <div class="lab" id="lab6">
+    <div class="lab-h"><span class="lab-no">LAB 06</span><h2>WAF 规则 vs 变形绕过</h2></div>
+    <p class="lab-d">三条简化的 WAF 规则，25 个变形变体，逐条给出「拦截 / 绕过」。
+       样本都是无害字符串，只研究一件事：正则能覆盖多少种写法。</p>
+    <div class="lab-meta"><span>对应 <em>第 13 章</em></span><span>变体 <em>25 个</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab6-waf/waf_bypass.py</code></pre>
+    <div class="out"><b>实测：</b>25 个变体 <b>13 个绕过，整体绕过率 52%</b>。
+      大小写、制表符、换行、多空格都被拦住；<code>union/**/select</code>、<code>union+select</code>、
+      双写、<code>union all select</code>、<code>or 2=2</code> 全部绕过。
+      前者能靠加规则补，<b>语义等价绕过补不了</b>——所以 WAF 的价值是争取时间，不是保证安全。</div>
+    <div class="check"><b>验收标准</b>
+      <ul><li>三条规则的基准样本都被拦截</li>
+      <li>至少两条规则绕过率 &gt; 50%</li>
+      <li>整体绕过率 &gt; 40%</li>
+      <li>能区分「变形绕过」和「语义等价绕过」</li>
+      <li>结论指向参数化查询</li></ul></div>
+  </div>
+
+  <!-- 7 -->
+  <div class="lab" id="lab7">
+    <div class="lab-h"><span class="lab-no">LAB 07</span><h2>三个检测器与它们的误报</h2></div>
+    <p class="lab-d">生成 568 条登录日志（20 小时），跑暴力破解、撞库、不可能旅行三个检测器，
+       然后回答一个更难的问题：命中的这几条里，哪一条是<b>正常人</b>？</p>
+    <div class="lab-meta"><span>对应 <em>第 22 章</em></span><span>规模 <em>568 条日志</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab7-detect/detect.py</code></pre>
+    <div class="out"><b>实测：</b>暴力破解 <b>1 条</b>（45.148.10.83 打 admin 失败 60 次）、
+      撞库 <b>2 条</b>、不可能旅行 <b>1 条</b>（北京→纽约 10990 km / 40 分钟 =
+      <b>16485 km/h</b>）。撞库的两条里有一条是<b>误报</b>：公司 NAT 出口，
+      18 个同事在同一个办公室。加一条「失败率 ≥ 20%」，命中从 2 降到 <b>1</b>。</div>
+    <div class="check"><b>验收标准</b>
+      <ul><li>暴力破解检出 1 条且无误报</li>
+      <li>撞库检出至少 2 条（含 NAT 误报）</li>
+      <li>不可能旅行速度超过 900 km/h</li>
+      <li>能指出哪一条是误报</li>
+      <li>加失败率条件后 NAT 被排除</li>
+      <li>真攻击没有被误排除</li></ul></div>
+  </div>
+
+  <!-- 8 -->
+  <div class="lab" id="lab8">
+    <div class="lab-h"><span class="lab-no">LAB 08</span><h2>应急响应的时间线与损失</h2></div>
+    <p class="lab-d">同一个入口、同一个告警，只有<b>一个决策不同</b>：判断完之后是先观察，
+       还是先遏制。两条完整时间线，四个指标，一个能用钱算出来的答案。</p>
+    <div class="lab-meta"><span>对应 <em>第 23 章</em></span><span>时间线 <em>2 条</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab8-ir/incident.py</code></pre>
+    <div class="out"><b>实测：</b>策略 A（先观察）到遏制 <b>168 分钟</b>、感染 <b>5 台</b>、损失 <b>33,200 元</b>；
+      策略 B（先遏制）到遏制 <b>31 分钟</b>、感染 <b>2 台</b>、损失 <b>6,427 元</b>。
+      两条线前 24 分钟几乎一样——差距全在「判断之后做什么」。
+      137 分钟的观察，换来 <b>26,773 元</b>。</div>
+    <div class="check"><b>验收标准</b>
+      <ul><li>两条时间线 MTTD 相同</li>
+      <li>策略 A 的遏制时间明显更晚</li>
+      <li>策略 A 感染更多机器</li>
+      <li>策略 B 的损失不到 A 的三分之一</li>
+      <li>策略 B 恢复更快</li>
+      <li>观察阶段占 A 的一半以上时间</li></ul></div>
+  </div>
+
+  <div class="foot">
+    <b style="color:var(--ink2);font-size:13px">三个刻意的取舍</b>
+    <table>
+      <tr><th>取舍</th><th>为什么</th></tr>
+      <tr><td>不跑真实的攻击工具</td>
+          <td>实验要验证的是「判断」和「成本」，不是「工具能不能用」。真跑一次爆破只能看到失败日志刷屏，
+              模型能算出 8.3 毫秒和 277.8 天的差别。</td></tr>
+      <tr><td>容器逃逸只做配置判定</td>
+          <td>真实逃逸需要 root、需要特定内核、可能把机器搞坏。配置判定能回答「离 root 还有几步」，
+              而且可以安全地在一台生产机器上跑。</td></tr>
+      <tr><td>日志和时间线都是生成的</td>
+          <td>真实日志里「哪一条是误报」要靠运气遇到。生成时可以精确埋一个 NAT 出口，
+              结论才可归因——这正是「降误报靠加条件」能被验证的原因。</td></tr>
+    </table>
+    <p style="margin-top:22px">配套教材：<a href="../sec-book/安全运维深度手册.html">安全运维深度手册</a>
+       ｜ 返回 <a href="../index.html">知识库首页</a></p>
+  </div>
+</div>
+
+<script>
+const root = document.documentElement;
+const saved = localStorage.getItem('kb-theme');
+if (saved) root.dataset.theme = saved;
+document.getElementById('theme').onclick = () => {
+  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('kb-theme', root.dataset.theme);
+};
+</script>
+</body>
+</html>

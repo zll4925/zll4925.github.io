@@ -1,0 +1,12 @@
+{
+  "rows": 1220,
+  "cols": 13,
+  "dup": 20,
+  "mem_mb": 0.46,
+  "high_card": [
+    "user_id"
+  ],
+  "leak": [
+    "cancel_reason"
+  ]
+}

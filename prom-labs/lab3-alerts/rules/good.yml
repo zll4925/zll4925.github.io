@@ -1,0 +1,51 @@
+# 修好之后的版本 —— 检查器应当零 error
+groups:
+  - name: good-examples
+    rules:
+      - alert: ApiHighErrorRate
+        expr: |
+          (
+            sum by (job) (rate(http_requests_total{status=~"5.."}[5m]))
+            or
+            sum by (job) (rate(http_requests_total[5m])) * 0
+          )
+          /
+          sum by (job) (rate(http_requests_total[5m])) > 0.05
+        for: 3m
+        keep_firing_for: 3m
+        labels:
+          severity: critical
+          runbook: "https://wiki.example.com/runbook/api-error"
+        annotations:
+          summary: "{{ $labels.job }} 5xx 占比 {{ $value | humanizePercentage }}"
+
+      - alert: RequestSpike
+        expr: sum by (job) (rate(http_requests_total[5m])) > 1000
+        for: 5m
+        keep_firing_for: 2m
+        labels:
+          severity: warning
+          runbook: "https://wiki.example.com/runbook/traffic"
+        annotations:
+          summary: "{{ $labels.job }} QPS 异常"
+
+      - alert: LatencyHigh
+        expr: |
+          histogram_quantile(0.99,
+            sum by (job, le) (rate(http_request_duration_seconds_bucket[5m]))) > 1
+        for: 5m
+        labels:
+          severity: warning
+          runbook: "https://wiki.example.com/runbook/latency"
+        annotations:
+          summary: "{{ $labels.job }} P99 延迟 {{ $value }}s"
+
+      - alert: DatabaseDown
+        expr: mysql_up == 0
+        for: 1m
+        keep_firing_for: 2m
+        labels:
+          severity: critical
+          runbook: "https://wiki.example.com/runbook/mysql-down"
+        annotations:
+          summary: "{{ $labels.instance }} 数据库不可达"

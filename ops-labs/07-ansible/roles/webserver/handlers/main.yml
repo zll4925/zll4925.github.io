@@ -1,0 +1,12 @@
+---
+# handler 只在整个 play 结束时执行一次，即使被 notify 了 5 次
+# 这是 Ansible 幂等性的关键：改 5 个配置文件，只重启 1 次服务
+- name: reload nginx
+  ansible.builtin.systemd:
+    name: nginx
+    state: reloaded
+
+- name: restart nginx
+  ansible.builtin.systemd:
+    name: nginx
+    state: restarted

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ops Labs · 全栈演示</title>
+<style>
+  :root{--ink:#1a1a1a;--ink2:#5c5c5c;--line:#e6e6e6;--accent:#c0392b;--bg:#fbfaf8}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","PingFang SC",sans-serif;
+       background:var(--bg);color:var(--ink);line-height:1.7}
+  .wrap{max-width:720px;margin:0 auto;padding:56px 24px}
+  h1{font-size:30px;margin:0 0 6px;letter-spacing:-.02em}
+  .sub{color:var(--ink2);margin:0 0 32px;font-size:14px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px 24px;margin-bottom:16px}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line)}
+  .row:last-child{border-bottom:none}
+  .row span:first-child{color:var(--ink2);font-size:13.5px}
+  code{background:#f3f1ee;padding:2px 7px;border-radius:4px;font-size:12.5px}
+  button{background:var(--accent);color:#fff;border:none;padding:9px 18px;border-radius:7px;
+         font-size:13.5px;cursor:pointer;font-family:inherit}
+  button:hover{opacity:.88}
+  button:disabled{opacity:.5;cursor:default}
+  pre{background:#1f2328;color:#e6edf3;padding:14px 16px;border-radius:8px;
+      overflow:auto;font-size:12.5px;line-height:1.65;margin:0}
+  .ok{color:#1a7f37;font-weight:600}
+  .bad{color:#c0392b;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Ops Labs · 全栈演示</h1>
+  <p class="sub">Nginx → API → PostgreSQL / Redis ｜ 这个页面本身由 Nginx 提供，数据来自 API</p>
+
+  <div class="card">
+    <div class="row"><span>Nginx（静态页）</span><span class="ok">正常</span></div>
+    <div class="row"><span>API 健康检查</span><span id="api">检查中…</span></div>
+    <div class="row"><span>数据条数</span><span id="count">—</span></div>
+  </div>
+
+  <div class="card">
+    <p style="margin:0 0 12px;font-size:14px">点一下，向 API 写一条数据（走 <code>POST /api/items</code>）：</p>
+    <button id="add">新增一条</button>
+    <pre id="out" style="margin-top:16px">等待操作…</pre>
+  </div>
+
+  <div class="card" style="font-size:13.5px;color:var(--ink2)">
+    <b style="color:var(--ink)">想验证网络隔离？</b><br>
+    在宿主机执行 <code>curl localhost:8000</code> 应该失败 —— API 没有映射端口，
+    只能通过 Nginx 访问。这就是"只有入口暴露"的正确姿势。
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+async function checkApi() {
+  try {
+    const r = await fetch('/api/items');
+    if (!r.ok) throw new Error(r.status);
+    const d = await r.json();
+    $('api').innerHTML = '<span class="ok">正常</span>';
+    $('count').textContent = d.count + ' 条';
+  } catch (e) {
+    $('api').innerHTML = '<span class="bad">异常 ' + e.message + '</span>';
+  }
+}
+
+$('add').onclick = async () => {
+  const btn = $('add'); btn.disabled = true;
+  try {
+    const r = await fetch('/api/items', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({name: '新物料-' + Date.now() % 10000, qty: Math.ceil(Math.random()*20)})
+    });
+    const d = await r.json();
+    $('out').textContent = 'HTTP ' + r.status + '\n' + JSON.stringify(d, null, 2);
+    await checkApi();
+  } catch (e) {
+    $('out').textContent = '请求失败：' + e.message;
+  } finally { btn.disabled = false; }
+};
+
+checkApi();
+setInterval(checkApi, 10000);
+</script>
+</body>
+</html>

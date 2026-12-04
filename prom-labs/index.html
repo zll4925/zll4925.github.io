@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prom Labs · 6 个可运行的监控实验</title>
+<style>
+:root{
+  --paper:#fbfaf8;--card:#fff;--ink:#171717;--ink2:#4a4a4a;--ink3:#8a8580;
+  --line:#e8e4dd;--line2:#f2efea;--accent:#c0392b;--accent-soft:#fdf0ee;
+  --ok:#1a7f37;--warn:#a06000;--shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.04);
+}
+[data-theme="dark"]{
+  --paper:#141414;--card:#1c1c1c;--ink:#ececec;--ink2:#b4b4b4;--ink3:#7d7d7d;
+  --line:#2c2c2c;--line2:#232323;--accent:#e05a4a;--accent-soft:#2a1a18;
+  --ok:#4ec97a;--warn:#e0a54a;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.75;
+  font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--accent);text-decoration:none}
+code{font-family:"SF Mono",Menlo,Consolas,monospace;background:var(--line2);
+  padding:1px 6px;border-radius:4px;font-size:.87em;color:var(--accent)}
+pre{background:#1f2328;color:#e6edf3;padding:14px 18px;border-radius:10px;overflow:auto;
+  font-size:12.8px;line-height:1.7;margin:10px 0 0}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+pre .cm{color:#7d8b99}
+
+.bar{position:sticky;top:0;z-index:50;height:56px;display:flex;align-items:center;gap:18px;
+  padding:0 28px;background:color-mix(in srgb,var(--paper) 86%,transparent);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:15px;display:flex;align-items:center;gap:9px}
+.brand i{width:9px;height:9px;border-radius:2px;background:var(--accent)}
+.brand span{color:var(--ink3);font-weight:400;font-size:13px}
+.bar .navr{margin-left:auto;display:flex;align-items:center;gap:16px}
+.bar .back{font-size:13.5px;color:var(--ink2)}
+.bar .back:hover{color:var(--accent)}
+.tbtn{border:1px solid var(--line);background:var(--card);color:var(--ink2);width:34px;height:34px;
+  border-radius:8px;cursor:pointer;font-size:15px;display:grid;place-items:center}
+.tbtn:hover{border-color:var(--accent);color:var(--accent)}
+
+.wrap{max-width:960px;margin:0 auto;padding:0 28px}
+.hero{padding:64px 0 36px;border-bottom:1px solid var(--line)}
+.kicker{font-size:12px;letter-spacing:.22em;color:var(--accent);font-weight:700;margin-bottom:14px}
+h1{font-family:Georgia,"Songti SC",serif;font-size:clamp(32px,5vw,46px);margin:0 0 16px;
+  letter-spacing:.01em;line-height:1.2;font-weight:800}
+.hero p{font-size:16px;color:var(--ink2);max-width:680px;margin:0 0 26px}
+.setup{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;
+  box-shadow:var(--shadow)}
+.setup b{font-size:13px;letter-spacing:.04em;color:var(--accent)}
+.setup .req{display:flex;gap:26px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin-top:10px}
+.setup .req span b{color:var(--ink);font-weight:600;letter-spacing:0}
+
+.lab{padding:44px 0;border-bottom:1px solid var(--line)}
+.lab-h{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+.lab-no{font-family:Georgia,serif;font-size:13px;color:var(--accent);font-weight:700;letter-spacing:.1em}
+.lab-h h2{font-size:21px;margin:0;letter-spacing:-.01em}
+.lab-d{font-size:14px;color:var(--ink2);margin:0 0 14px;max-width:760px}
+.lab-meta{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--ink3);margin-bottom:14px}
+.lab-meta em{font-style:normal;color:var(--accent);font-weight:600}
+.check{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--ok);
+  border-radius:8px;padding:12px 16px;font-size:13.2px;color:var(--ink2);margin-top:14px}
+.check b{color:var(--ok);font-size:12px;letter-spacing:.06em;display:block;margin-bottom:4px}
+.check ul{margin:4px 0 0;padding-left:18px}
+.check li{margin:2px 0}
+.out{background:var(--accent-soft);border-radius:8px;padding:10px 14px;font-size:13px;
+  color:var(--ink2);margin-top:12px}
+.out b{color:var(--accent)}
+
+.foot{padding:40px 0 70px;font-size:13px;color:var(--ink3)}
+.foot table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12.8px}
+.foot th,.foot td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+.foot th{color:var(--ink2);font-weight:600;font-size:12px;letter-spacing:.04em}
+@media(max-width:640px){.wrap{padding:0 18px}.hero{padding:40px 0 26px}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="brand"><i></i>Prom Labs<span>· 6 个实验</span></div>
+  <div class="navr"><a class="back" href="../ops-portal/index.html">全文检索</a><a class="back" href="../index.html">← 首页</a></div>
+  <button class="tbtn" id="theme" title="切换主题">◐</button>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="kicker">PROMETHEUS · OBSERVABILITY</div>
+    <h1>不装 Prometheus，<br>也能把监控跑一遍</h1>
+    <p>六个实验全部用 Python 标准库实现：自己写一个 PromQL 引擎、自己起一个 exporter、自己算燃烧率。
+       目的是把「语义」跑通，而不是把「软件」装上。</p>
+    <div class="setup">
+      <b>环境要求</b>
+      <div class="req">
+        <span><b>Python</b> ≥ 3.9</span>
+        <span><b>依赖</b> 仅 pyyaml（实验 3、5）</span>
+        <span><b>总耗时</b> 约 20 秒</span>
+        <span><b>不需要</b> Docker / 集群 / 网络</span>
+      </div>
+      <pre><code><span class="cm"># 一次跑完</span>
+python run_all.py
+
+<span class="cm"># 先看这台机器能跑哪几个</span>
+python 00-setup/check-env.py</code></pre>
+    </div>
+  </div>
+
+  <!-- 1 -->
+  <div class="lab">
+    <div class="lab-h"><span class="lab-no">LAB 01</span><h2>基数体检</h2></div>
+    <p class="lab-d">造一份「典型但有毒」的 /metrics：400 条路径 × 4 方法 × 6 状态 × 3 实例。
+       量出 series 数，找出元凶标签，再用两招把它压下去。</p>
+    <div class="lab-meta"><span>对应 <em>第 3 章</em></span><span>耗时 <em>1s</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab1-cardinality/cardinality.py</code></pre>
+    <div class="out"><b>实测：</b>28,800 条序列来自 <code>path</code>；归一化后降到 144（−99.5%）。
+      <code>labeldrop container_id</code> 再把容器指标从 240 降到 40。合计 29,264 → 408，内存 171MB → 2.4MB。</div>
+    <div class="check"><b>验收标准</b>
+      <ul><li>path 归一化后 series 降幅 &gt; 95%</li>
+      <li>labeldrop 后容器指标降幅 &gt; 50%</li>
+      <li>两招合用后总 series 降幅 &gt; 90%</li></ul></div>
+  </div>
+
+  <!-- 2 -->
+  <div class="lab">
+    <div class="lab-h"><span class="lab-no">LAB 02</span><h2>迷你 PromQL 引擎</h2></div>
+    <p class="lab-d">词法 → 语法树 → 求值，约 880 行。重点是 <code>rate()</code> 复刻了 Prometheus 的
+       <code>extrapolatedRate()</code>：外推规则、counter reset、irate 的最后两点。</p>
+    <div class="lab-meta"><span>对应 <em>第 6–12 章</em></span><span>用例 <em>19 条</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab2-promql/promql.py            <span class="cm"># 自检</span>
+python lab2-promql/promql.py --demo     <span class="cm"># 看结果</span>
+python lab2-promql/promql.py -q 'sum by (job)(rate(http_requests_total[5m]))' --at 60</code></pre>
+    <div class="out"><b>实测：</b>19/19 通过。书里第 8 章的手算例子（4 个样本、窗口 60s）
+      算出 <code>rate = 2.0</code>；counter reset 的例子算出 <code>0.667</code>。</div>
+    <div class="check"><b>支持的语法</b>
+      <ul><li>选择器 + 正则（全锚定）+ offset / @</li>
+      <li>rate / irate / increase / delta / *_over_time</li>
+      <li>sum / avg / min / max / count / topk by(...)</li>
+      <li>histogram_quantile、absent、clamp_*、sort</li>
+      <li>on() / ignoring() 向量匹配</li></ul></div>
+  </div>
+
+  <!-- 3 -->
+  <div class="lab">
+    <div class="lab-h"><span class="lab-no">LAB 03</span><h2>告警规则检查 + 单元测试</h2></div>
+    <p class="lab-d">13 条反模式静态检查，加一个能跑 <code>for</code> 的测试运行器 ——
+       等价于 <code>promtool test rules</code> 的一个子集。</p>
+    <div class="lab-meta"><span>对应 <em>第 14、18 章</em></span><span>检查项 <em>13 条</em></span><span>依赖 <em>pyyaml</em></span></div>
+    <pre><code>python lab3-alerts/check_rules.py lab3-alerts/rules/bad.yml
+python lab3-alerts/check_rules.py --test lab3-alerts/rules/tests/api_test.yml</code></pre>
+    <div class="out"><b>实测：</b>bad.yml 抓出 8 个 error（缺 for、用 irate、topk 做阈值、
+      histogram_quantile 没 by(le)、先 sum 后 rate…）；good.yml 零 error；单元测试 3/3 通过。</div>
+    <div class="check"><b>覆盖的反模式</b>
+      <ul><li>C01 缺 for　C02 缺 severity　C03 缺 summary</li>
+      <li>C04 用 irate　C05 用 topk 做阈值　C07 先 sum 后 rate</li>
+      <li>C06 histogram_quantile 没按 le 聚合</li>
+      <li>C08 对 Gauge 用 rate　C10 缺 runbook　C13 告警重名</li></ul></div>
+  </div>
+
+  <!-- 4 -->
+  <div class="lab">
+    <div class="lab-h"><span class="lab-no">LAB 04</span><h2>SLO 与燃烧率</h2></div>
+    <p class="lab-d">同一份 28 天数据（3200 万请求、两次真实故障、12 次非故障抖动），
+       对比三种告警策略的告警次数、误报、检测延迟。</p>
+    <div class="lab-meta"><span>对应 <em>第 19–20 章</em></span><span>数据 <em>40,320 分钟</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab4-slo/slo.py</code></pre>
+    <div class="out"><b>实测：</b>静态阈值 10 次告警 / 9 次误报 / 漏掉慢烧；
+      单窗口燃烧率 1 次 / 0 误报 / 也漏掉慢烧；
+      多窗口 2 次 / 0 误报 / 慢烧 269 分钟后抓到。</div>
+    <div class="check"><b>验收标准</b>
+      <ul><li>静态阈值误报最多</li>
+      <li>策略 B 在 10 分钟内抓到快烧</li>
+      <li>策略 A、B 都漏掉慢烧（0.8% &lt; 1%，且 8x &lt; 14.4x）</li>
+      <li>策略 C 两个故障都报，且告警数不超过 A</li></ul></div>
+  </div>
+
+  <!-- 5 -->
+  <div class="lab">
+    <div class="lab-h"><span class="lab-no">LAB 05</span><h2>relabel 模拟器</h2></div>
+    <p class="lab-d">relabel 配错不会报错，只会「什么也没抓到」。这个工具把
+       「抓取前 → 抓取后」的标签变化逐条打印，支持 9 种 action。</p>
+    <div class="lab-meta"><span>对应 <em>第 5 章</em></span><span>案例 <em>4 个</em></span><span>依赖 <em>pyyaml</em></span></div>
+    <pre><code>python lab5-relabel/relabel.py</code></pre>
+    <div class="out"><b>实测：</b>keep 从 3 个目标里留下 1 个；replace 把 <code>10.1.0.11:8080</code>
+      按注解端口重写；labelmap 把 <code>__meta_kubernetes_pod_label_app</code> 变成 <code>app</code>；
+      hashmod 把 6 个目标稳定分成 2 片。</div>
+    <div class="check"><b>支持的 action</b>
+      <ul><li>replace / keep / drop</li>
+      <li>labelmap / labeldrop / labelkeep</li>
+      <li>lowercase / uppercase / hashmod</li></ul></div>
+  </div>
+
+  <!-- 6 -->
+  <div class="lab">
+    <div class="lab-h"><span class="lab-no">LAB 06</span><h2>端到端：从 /metrics 到告警</h2></div>
+    <p class="lab-d">真的起一个 HTTP exporter，真的每秒抓一次，真的算 rate()，
+       真的等 for 到点再 firing。顺带演示 <code>up=0</code>。</p>
+    <div class="lab-meta"><span>对应 <em>第 4、6、8、18 章</em></span><span>耗时 <em>14s</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab6-pipeline/mini_prom.py</code></pre>
+    <div class="out"><b>实测：</b>0–7s inactive（错误率 4.76% 基线）；第 7 秒注入故障；
+      8s 进入 pending（22.33%）；11s firing（50%）。从故障到告警 4 秒。</div>
+    <div class="check"><b>验收标准</b>
+      <ul><li>健康目标全部抓取成功，死目标 up=0 且不崩</li>
+      <li>告警经历 pending → firing</li>
+      <li>故障注入后 4 秒内触发</li></ul></div>
+  </div>
+
+  <div class="foot">
+    <b style="color:var(--ink2)">三个刻意的取舍</b>
+    <table>
+      <tr><th>不做</th><th>原因</th></tr>
+      <tr><td>子查询 <code>expr[1h:1m]</code></td><td>会让引擎复杂度翻倍，语义书里已讲清，遇到时给明确报错</td></tr>
+      <tr><td><code>group_left/right</code></td><td>同上；<code>on()</code> 能覆盖大部分场景</td></tr>
+      <tr><td>连真实 Prometheus</td><td>目的是理解语义，不是替代它；有 Prometheus 时用 promtool 更合适</td></tr>
+    </table>
+    <p style="margin-top:22px">配套读物：<a href="../prom-book/Prometheus可观测性深度手册.html">《Prometheus 可观测性深度手册》</a>
+       · 返回 <a href="../index.html">知识库首页</a></p>
+  </div>
+</div>
+
+<script>
+(function(){
+  var root=document.documentElement, btn=document.getElementById('theme');
+  var saved=localStorage.getItem('prom-labs-theme');
+  if(saved) root.setAttribute('data-theme',saved);
+  btn.addEventListener('click',function(){
+    var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+    root.setAttribute('data-theme',next);
+    localStorage.setItem('prom-labs-theme',next);
+  });
+})();
+</script>
+</body>
+</html>

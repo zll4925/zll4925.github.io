@@ -1,0 +1,91 @@
+# GitLab CI 流水线 —— 与 github/ci.yml 等价
+# 放到仓库根目录，文件名必须是 .gitlab-ci.yml
+# 需要 GitLab Runner 支持 docker（用 dind 或 shell executor + 本地 docker）
+
+stages:
+  - test
+  - build
+  - deploy
+
+variables:
+  IMAGE: $CI_REGISTRY_IMAGE
+  TAG: $CI_COMMIT_SHORT_SHA
+  DOCKER_DRIVER: overlay2
+  DOCKER_TLS_CERTDIR: "/certs"
+
+# ---------- 模板：避免重复 ----------
+.docker:
+  image: docker:27
+  services:
+    - docker:27-dind
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+
+# ---------- 测试 ----------
+test:syntax:
+  stage: test
+  image: python:3.12-slim
+  script:
+    - python -m compileall -q app/
+    - echo "语法检查通过"
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+test:unit:
+  stage: test
+  image: python:3.12-slim
+  script:
+    - if [ -d tests ]; then pip install pytest && pytest -q; else echo "无测试"; fi
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+# ---------- 构建并推送 ----------
+build:image:
+  stage: build
+  extends: .docker
+  script:
+    - docker build -t "$IMAGE:$TAG" -t "$IMAGE:latest" .
+    - docker push "$IMAGE:$TAG"
+    - docker push "$IMAGE:latest"
+    # 构建完立刻在本地跑一次健康检查，别把坏镜像推到仓库
+    - docker run -d --name smoke -p 8000:8000 "$IMAGE:$TAG"
+    - sleep 3
+    - wget -qO- http://docker:8000/healthz || (docker logs smoke; exit 1)
+    - docker rm -f smoke
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG
+
+# ---------- 部署 ----------
+deploy:staging:
+  stage: deploy
+  image: bitnami/kubectl:1.30
+  environment:
+    name: staging
+    url: https://staging.example.com
+  script:
+    - mkdir -p ~/.kube && echo "$KUBE_CONFIG" | base64 -d > ~/.kube/config
+    - kubectl set image deploy/demo-api -n demo api="$IMAGE:$TAG"
+    - kubectl rollout status deploy/demo-api -n demo --timeout=120s
+  after_script:
+    # 失败自动回滚（after_script 无论成败都会执行，所以要判断状态）
+    - |
+      if [ "$CI_JOB_STATUS" != "success" ]; then
+        echo "部署失败，执行回滚"
+        kubectl rollout undo deploy/demo-api -n demo || true
+      fi
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual          # 生产前留一道人工闸门
+
+# ---------- 定时任务：清理旧镜像 ----------
+cleanup:images:
+  stage: deploy
+  extends: .docker
+  script:
+    - echo "保留最近 10 个 tag，其余删除（需要 GitLab API token）"
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+  allow_failure: true

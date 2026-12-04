@@ -1,0 +1,875 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>技术知识库 · 十七本书 + 七套实验</title>
+<style>
+:root{
+  --paper:#fbfaf8; --card:#ffffff; --ink:#171717; --ink2:#4a4a4a; --ink3:#8a8580;
+  --line:#e8e4dd; --line2:#f2efea; --accent:#c0392b; --accent-soft:#fdf0ee;
+  --ok:#1a7f37; --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.045);
+  --mono:"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --edge:#e0dbd3;
+}
+[data-theme="dark"]{
+  --paper:#141414; --card:#1c1c1c; --ink:#ececec; --ink2:#b4b4b4; --ink3:#7d7d7d;
+  --line:#2c2c2c; --line2:#232323; --accent:#e05a4a; --accent-soft:#2a1a18;
+  --ok:#4ec97a; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+  --edge:#3a3a3a;
+}
+[data-theme="dark"] .searchbox input,
+[data-theme="dark"] .term{border-color:var(--edge)}
+[data-theme="dark"] .term .o{color:#c2c2c2}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.75;
+  font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+code{font-family:var(--mono);background:var(--line2);padding:1px 6px;border-radius:4px;
+  font-size:.88em;color:var(--accent)}
+
+/* ---------- 顶栏 ---------- */
+.bar{position:sticky;top:0;z-index:50;height:56px;display:flex;align-items:center;
+  gap:22px;padding:0 28px;background:color-mix(in srgb,var(--paper) 88%,transparent);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{font-weight:800;letter-spacing:-.01em;font-size:15px;display:flex;align-items:center;gap:9px}
+.brand i{width:9px;height:9px;border-radius:2px;background:var(--accent);display:inline-block}
+.brand span{color:var(--ink3);font-weight:400;font-size:13px}
+.bar nav{margin-left:auto;display:flex;gap:24px;font-size:13.5px;color:var(--ink2)}
+.bar nav a{position:relative;padding:2px 0}
+.bar nav a::after{content:"";position:absolute;left:0;right:100%;bottom:-2px;height:1.5px;
+  background:var(--accent);transition:right .2s}
+.bar nav a:hover{color:var(--accent)}
+.bar nav a:hover::after{right:0}
+.tbtn{border:1px solid var(--line);background:var(--card);color:var(--ink2);
+  width:34px;height:34px;border-radius:8px;cursor:pointer;font-size:15px;
+  display:grid;place-items:center;transition:.15s;flex:none}
+.tbtn:hover{border-color:var(--accent);color:var(--accent)}
+
+.wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+
+/* ---------- Hero ---------- */
+.hero{padding:74px 0 48px;border-bottom:1px solid var(--line);position:relative}
+.kicker{font-size:11.5px;letter-spacing:.24em;color:var(--accent);font-weight:700;
+  margin-bottom:20px;display:flex;align-items:center;gap:10px}
+.kicker::before{content:"";width:26px;height:1px;background:var(--accent);display:inline-block}
+h1.hero-t{font-family:Georgia,"Songti SC","Times New Roman",serif;font-size:clamp(36px,5.6vw,58px);
+  line-height:1.18;margin:0 0 22px;letter-spacing:.005em;font-weight:800}
+h1.hero-t em{font-style:normal;color:var(--accent)}
+.hero-d{font-size:16px;color:var(--ink2);max-width:600px;margin:0 0 38px;line-height:1.9}
+.hero-d b{color:var(--ink);font-weight:600}
+
+.stats{display:flex;gap:0;flex-wrap:wrap;margin-bottom:40px;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stat{flex:1;min-width:110px;padding:16px 20px 15px;border-right:1px solid var(--line)}
+.stat:first-child{padding-left:0}
+.stat:last-child{border-right:none}
+.stat b{display:block;font-family:Georgia,serif;font-size:27px;line-height:1.15;
+  letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat span{font-size:11.8px;color:var(--ink3);letter-spacing:.05em}
+
+/* ---------- 搜索 ---------- */
+.searchbox{position:relative;max-width:680px}
+.searchbox input{width:100%;padding:15px 16px 15px 46px;font-size:15px;font-family:inherit;
+  background:var(--card);border:1px solid var(--edge);border-radius:11px;color:var(--ink);
+  outline:none;transition:.18s;box-shadow:var(--shadow)}
+.searchbox input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.searchbox input::placeholder{color:var(--ink3);font-size:14px}
+.searchbox .ico{position:absolute;left:16px;top:50%;transform:translateY(-50%);
+  color:var(--ink3);font-size:15px;pointer-events:none}
+.hint{font-size:12.3px;color:var(--ink3);margin:10px 0 0 2px}
+.hint b{color:var(--ink2);font-weight:600;cursor:pointer;border-bottom:1px dotted var(--line)}
+.hint b:hover{color:var(--accent);border-color:var(--accent)}
+.resume{display:none;margin:22px 0 0;padding:0;list-style:none;
+  border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden;max-width:680px}
+.resume.on{display:block}
+.resume li{display:flex;align-items:center;gap:12px;padding:11px 16px;font-size:13.5px;
+  border-bottom:1px solid var(--line2)}
+.resume li:last-child{border-bottom:none}
+.resume .tag{font-size:10.5px;letter-spacing:.1em;color:var(--accent);font-weight:700;flex:none}
+.resume a{color:var(--ink);font-weight:600}
+.resume a:hover{color:var(--accent)}
+.resume .where{color:var(--ink3);font-size:12.3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- 区块 ---------- */
+.sec{padding:62px 0;border-bottom:1px solid var(--line)}
+.sec:last-of-type{border-bottom:none}
+.sec-h{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+.sec-h h2{font-family:Georgia,"Songti SC",serif;font-size:26px;margin:0;letter-spacing:-.015em}
+.sec-h span{font-size:12.5px;color:var(--ink3)}
+.sec-d{font-size:13.5px;color:var(--ink3);margin:0 0 30px;max-width:640px}
+
+/* ---------- 书卡 ---------- */
+.books{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.bk{position:relative;background:var(--card);border:1px solid var(--line);border-radius:13px;
+  padding:24px 22px 18px 26px;display:flex;flex-direction:column;
+  transition:.2s;box-shadow:var(--shadow);overflow:hidden}
+.bk::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;
+  background:var(--accent);opacity:.85;transition:.25s}
+.bk:hover{transform:translateY(-3px);border-color:var(--accent)}
+.bk:hover::before{width:7px;opacity:1}
+.bk .bno{font-family:Georgia,serif;font-size:11.5px;color:var(--accent);
+  letter-spacing:.16em;font-weight:700}
+.bk h3{font-size:17.5px;margin:9px 0 9px;letter-spacing:-.01em;line-height:1.4;min-height:2.8em}
+.bk p{font-size:12.8px;color:var(--ink2);margin:0 0 16px;flex:1;line-height:1.78}
+.bk .bmeta{display:flex;gap:14px;font-size:11.5px;color:var(--ink3);
+  padding-bottom:14px;border-bottom:1px dashed var(--line);font-variant-numeric:tabular-nums}
+.bk .blinks{display:flex;gap:16px;margin-top:14px;font-size:13px;font-weight:600}
+.bk .blinks a{color:var(--accent);display:inline-flex;align-items:center;gap:5px}
+.bk .blinks a::after{content:"→";transition:.18s;font-weight:400}
+.bk .blinks a:hover::after{transform:translateX(3px)}
+.bk .blinks a.pdf{color:var(--ink3);font-weight:500}
+.bk .blinks a.pdf:hover{color:var(--ink2)}
+/* 通栏特色卡（未使用，保留） */
+.bk.feat{grid-column:1/-1;flex-direction:row;align-items:center;gap:36px;
+  padding:26px 28px 24px 32px}
+.bk.feat .fmain{flex:1;min-width:0}
+.bk.feat h3{min-height:0;font-size:20px;margin:8px 0 8px}
+.bk.feat p{flex:none;margin:0;max-width:720px}
+.bk.feat .fside{flex:none;display:flex;flex-direction:column;gap:13px;align-items:flex-end}
+.bk.feat .bmeta{border-bottom:none;padding-bottom:0;gap:16px}
+.bk.feat .blinks{margin-top:0;justify-content:flex-end}
+
+/* ---------- 实验卡 ---------- */
+.labs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:stretch}
+.lab{background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:20px 17px 16px;display:flex;flex-direction:column;transition:.2s;box-shadow:var(--shadow)}
+.lab:hover{transform:translateY(-3px);border-color:var(--accent)}
+.lab .lno{font-family:Georgia,serif;font-size:11px;color:var(--accent);
+  letter-spacing:.14em;font-weight:700}
+.lab h4{font-size:14.5px;margin:8px 0 3px;line-height:1.35;min-height:2.7em;letter-spacing:-.005em}
+.lab .ln{font-size:11.5px;color:var(--ink3);margin-bottom:10px}
+.lab p{font-size:11.8px;color:var(--ink2);margin:0 0 12px;flex:1;line-height:1.65}
+.lab .go{font-size:12px;font-weight:600;color:var(--accent);display:flex;align-items:center;gap:5px}
+.lab .go::after{content:"→";transition:.18s;font-weight:400}
+.lab:hover .go::after{transform:translateX(3px)}
+
+/* ---------- 路线 ---------- */
+.routes{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.rt{background:var(--card);border:1px solid var(--line);border-radius:13px;
+  padding:22px 22px 18px;box-shadow:var(--shadow)}
+.rt .rt-h{display:flex;align-items:baseline;gap:9px;margin-bottom:4px}
+.rt .rt-h b{font-size:15px}
+.rt .rt-h i{font-style:normal;font-size:11px;color:var(--accent);
+  border:1px solid currentColor;border-radius:3px;padding:1px 5px;opacity:.8}
+.rt .rt-s{font-size:12px;color:var(--ink3);margin-bottom:14px}
+.rt ol{margin:0;padding-left:0;list-style:none;counter-reset:s}
+.rt li{counter-increment:s;position:relative;padding-left:26px;margin-bottom:9px;
+  font-size:12.8px;color:var(--ink2);line-height:1.65}
+.rt li::before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:1px;
+  font-family:Georgia,serif;font-size:11px;color:var(--accent);font-weight:700;opacity:.7}
+.rt li a{border-bottom:1px dotted var(--line)}
+.rt li a:hover{color:var(--accent);border-color:var(--accent)}
+
+/* ---------- 速查 / 工具 ---------- */
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:13px;
+  padding:24px 24px 20px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.tool .tno{font-size:11px;letter-spacing:.14em;color:var(--accent);font-weight:700;margin-bottom:8px}
+.tool h3{font-size:17px;margin:0 0 8px;letter-spacing:-.01em}
+.tool p{font-size:12.8px;color:var(--ink2);margin:0 0 16px;flex:1;line-height:1.75}
+.tool .acts{display:flex;gap:9px;flex-wrap:wrap}
+.tool .acts a{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;
+  color:var(--ink2);border:1px solid var(--line);border-radius:8px;padding:6px 13px;
+  transition:.16s;background:var(--paper)}
+.tool .acts a:hover{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.tool .acts a i{font-style:normal;font-size:9.5px;letter-spacing:.06em;color:var(--accent);
+  border:1px solid currentColor;border-radius:3px;padding:0 3px;opacity:.85}
+
+/* ---------- 快速开始 ---------- */
+.term{background:var(--card);border:1px solid var(--edge);border-radius:12px;
+  padding:20px 22px;font-family:var(--mono);font-size:12.4px;line-height:1.95;
+  white-space:pre;overflow-x:auto;box-shadow:var(--shadow);margin:0}
+.term .c{color:var(--ink3)}
+.term .p{color:var(--accent);user-select:none}
+.term .o{color:var(--ink2)}
+.term .g{color:var(--ok)}
+
+/* ---------- 页脚 ---------- */
+footer.wrap{padding:44px 28px 58px;font-size:12.3px;color:var(--ink3);line-height:2}
+footer code{font-size:11.5px}
+footer .fl{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:14px;font-size:12.5px}
+footer .fl a{color:var(--ink2);border-bottom:1px dotted var(--line)}
+footer .fl a:hover{color:var(--accent);border-color:var(--accent)}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:900px){
+  .books{grid-template-columns:repeat(2,1fr)}
+  .labs{grid-template-columns:repeat(3,1fr)}
+  .routes{grid-template-columns:1fr}
+  .tools{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .wrap{padding:0 18px}
+  .bar{padding:0 16px;gap:10px}
+  .bar nav{gap:14px;font-size:12.5px}
+  .bar nav a:nth-child(3),.bar nav a:nth-child(4){display:none}
+  .brand span{display:none}
+  .hero{padding:52px 0 36px}
+  .hero-d{font-size:15px}
+  .books{grid-template-columns:1fr}
+  .labs{grid-template-columns:repeat(2,1fr)}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr)}
+  .stat{padding:12px 0;border-right:none}
+  .stat:first-child{padding-left:0}
+  .stat b{font-size:21px}
+  .stat span{font-size:11px}
+  .term{font-size:11.2px;padding:16px 14px}
+  .tool{padding:20px 18px}
+  .rt{padding:20px 18px}
+  .bk{padding:20px 18px 16px 22px}
+  .bk.feat{flex-direction:column;align-items:stretch;gap:0;padding:20px 18px 16px 22px}
+  .bk.feat h3{font-size:17.5px;min-height:0}
+  .bk.feat p{margin-bottom:16px}
+  .bk.feat .fside{align-items:flex-start;gap:0}
+  .bk.feat .bmeta{border-bottom:1px dashed var(--line);padding-bottom:14px;gap:14px}
+  .bk.feat .blinks{margin-top:14px;justify-content:flex-start}
+  footer.wrap{padding:36px 18px 46px}
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="brand"><i></i>技术知识库<span>· 十七本书 + 七套实验</span></div>
+  <nav>
+    <a href="#books">书</a>
+    <a href="#labs">实验</a>
+    <a href="#routes">路线</a>
+    <a href="#tools">速查</a>
+    <a href="ops-portal/index.html">检索</a>
+  </nav>
+  <button class="tbtn" id="theme" title="切换主题" aria-label="切换主题">◐</button>
+</header>
+
+<main class="wrap">
+
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div class="kicker">2026 · 从零写起</div>
+    <h1 class="hero-t">十七本书，<br>把技术<em>讲到底</em></h1>
+    <p class="hero-d">
+      不是命令字典，是<b>一条完整的因果链</b>：从一条 SQL 为什么慢、一个请求为什么 502、
+      一个 Pod 为什么被驱逐，一直讲到它背后的存储结构、调度决策和协议细节。
+      每章有可复制的命令，每套实验有断言式验收。
+    </p>
+
+    <div class="stats">
+      <div class="stat"><b>433</b><span>章</span></div>
+      <div class="stat"><b>87.5 万</b><span>字</span></div>
+      <div class="stat"><b>824</b><span>页 PDF</span></div>
+      <div class="stat"><b>71</b><span>可跑实验</span></div>
+      <div class="stat"><b>6958</b><span>代码块</span></div>
+    </div>
+
+    <div class="searchbox">
+      <span class="ico">⌕</span>
+      <input id="q" type="search" autocomplete="off"
+        placeholder="搜 433 章的章节与小节，例如：MVCC、quorum、RPO、脑裂、rebalance、SSRF、容器逃逸">
+    </div>
+    <ul class="resume" id="resume"></ul>
+    <p class="hint">试试
+      <b data-k="MVCC">MVCC</b>、
+      <b data-k="页分裂">页分裂</b>、
+      <b data-k="Next-Key">Next-Key</b>、
+      <b data-k="RPO">RPO</b>、
+      <b data-k="脑裂">脑裂</b>、
+      <b data-k="燃烧率">燃烧率</b>、
+      <b data-k="LoRA">LoRA</b>、
+      <b data-k="copy-up">copy-up</b>
+    </p>
+  </section>
+
+  <!-- ================= 十五本书 ================= -->
+  <section class="sec" id="books">
+    <div class="sec-h"><h2>十七本书</h2><span>可以分开读，也可以按顺序走一遍</span></div>
+    <p class="sec-d">前五本是地基、容器、编排、模型与观测，后十二是数据库、网关、安全、灾备、存储、中间件、控制面、混沌工程、Windows/AD、信创国产化、JVM 运行时与网络机房——运维现场最常被追问的十二块。</p>
+
+    <div class="books">
+
+      <article class="bk">
+        <div class="bno">BOOK 01</div>
+        <h3>IT 运维入门到实战</h3>
+        <p>从“运维到底在干什么”讲起，把 Linux、网络、容器、K8s、CI/CD、监控、数据库、云平台、企业 IT 串成一条线。零基础能读，老手能补地基。</p>
+        <div class="bmeta"><span>35 章</span><span>4.2 万字</span><span>114 页</span></div>
+        <div class="blinks">
+          <a href="it-ops-book/IT运维入门到实战.html">阅读</a>
+          <a class="pdf" href="it-ops-book/IT运维入门到实战.pdf">PDF</a>
+        </div>
+      </article>
+
+      <article class="bk">
+        <div class="bno">BOOK 02</div>
+        <h3>Docker 与容器技术深度手册</h3>
+        <p>删掉的文件为什么没让镜像变小、限制了 512MB 为什么 JVM 还是被杀、容器里为什么解析不了域名、<code>-p</code> 到底改了哪张表。八部分 29 章。</p>
+        <div class="bmeta"><span>29 章</span><span>4.2 万字</span><span>183 页</span></div>
+        <div class="blinks">
+          <a href="docker-book/Docker与容器技术深度手册.html">阅读</a>
+          <a class="pdf" href="docker-book/Docker与容器技术深度手册.pdf">PDF</a>
+        </div>
+      </article>
+
+      <article class="bk">
+        <div class="bno">BOOK 03</div>
+        <h3>Kubernetes 深度手册</h3>
+        <p>不满足于“能跑起来”。一个 Pod 的 300ms 全链路、三种网络路径、PSA 逐字段拆解、18 个真实故障案例。</p>
+        <div class="bmeta"><span>27 章</span><span>5.6 万字</span><span>211 页</span></div>
+        <div class="blinks">
+          <a href="k8s-book/Kubernetes深度手册.html">阅读</a>
+          <a class="pdf" href="k8s-book/Kubernetes深度手册.pdf">PDF</a>
+        </div>
+      </article>
+
+      <article class="bk">
+        <div class="bno">BOOK 04</div>
+        <h3>AI 模型开发深度手册</h3>
+        <p>从“模型为什么能学到东西”讲到“怎么让它稳定上线”，再到“框架、硬件、模型怎么选”。数据、评估、PyTorch、Transformer、微调、RAG、Agent、MLOps、选型与配置，每步都给出会踩的坑。</p>
+        <div class="bmeta"><span>46 章</span><span>11.2 万字</span><span>479 页</span></div>
+        <div class="blinks">
+          <a href="model-book/AI模型开发深度手册.html">阅读</a>
+          <a class="pdf" href="model-book/AI模型开发深度手册.pdf">PDF</a>
+        </div>
+      </article>
+
+      <article class="bk">
+        <div class="bno">BOOK 05</div>
+        <h3>Prometheus 可观测性深度手册</h3>
+        <p>指标怎么采集、怎么存、怎么查；<code>rate()</code> 为什么在重启时骗你；基数为什么能把监控搞死；告警怎么才能不把人逼疯。</p>
+        <div class="bmeta"><span>28 章</span><span>4.5 万字</span><span>181 页</span></div>
+        <div class="blinks">
+          <a href="prom-book/Prometheus可观测性深度手册.html">阅读</a>
+          <a class="pdf" href="prom-book/Prometheus可观测性深度手册.pdf">PDF</a>
+        </div>
+      </article>
+
+      <article class="bk">
+        <div class="bno">BOOK 06</div>
+        <h3>MySQL 运维深度手册</h3>
+        <p>一条 SQL 是怎么被执行的、行锁为什么会锁住一整段区间、主从延迟为什么在秒杀时暴涨、一次误删之后到底能恢复到哪一秒。</p>
+        <div class="bmeta"><span>28 章</span><span>4.9 万字</span><span>245 页</span></div>
+        <div class="blinks">
+          <a href="mysql-book/MySQL运维深度手册.html">阅读</a>
+          <a class="pdf" href="mysql-book/MySQL运维深度手册.pdf">PDF</a>
+        </div>
+      </article>
+
+      <article class="bk">
+        <div class="bno">BOOK 07</div>
+        <h3>Nginx 运维深度手册</h3>
+        <p>一个请求到底命中了哪个 location、<code>proxy_pass</code> 末尾那个斜杠为什么能改掉整条路径、reload 时在途请求去哪了、502 和 504 该找谁。</p>
+        <div class="bmeta"><span>28 章</span><span>3.6 万字</span><span>188 页</span></div>
+        <div class="blinks">
+          <a href="nginx-book/Nginx运维深度手册.html">阅读</a>
+          <a class="pdf" href="nginx-book/Nginx运维深度手册.pdf">PDF</a>
+        </div>
+      </article>
+
+      <article class="bk">
+        <div class="bno">BOOK 08</div>
+        <h3>安全运维深度手册</h3>
+        <p>一次入侵到底是怎么发生的、为什么最小权限总是做不到、JWT 的验证器错在哪一行、凌晨三点收到告警该先看哪条日志。七部分 28 章，从威胁建模讲到复盘。</p>
+        <div class="bmeta"><span>28 章</span><span>5.7 万字</span><span>256 页</span></div>
+        <div class="blinks">
+          <a href="sec-book/安全运维深度手册.html">阅读</a>
+          <a class="pdf" href="sec-book/安全运维深度手册.pdf">PDF</a>
+        </div>
+      </article>
+
+      <article class="bk">
+        <div class="bno">BOOK 09</div>
+        <h3>灾备与容灾深度手册</h3>
+        <p>一次误删到底能恢复到哪一秒、备份齐全为什么还是倒了、同城双活的两个机房为什么一起挂。备份→PITR→复制→双活→切换→演练，一条链走完。</p>
+        <div class="bmeta"><span>29 章</span><span>4.7 万字</span><span>162 页</span></div>
+        <div class="blinks">
+          <a href="dr-book/灾备与容灾深度手册.html">阅读</a>
+          <a class="pdf" href="dr-book/灾备与容灾深度手册.pdf">PDF</a>
+        </div>
+      </article>
+      <article class="bk">
+        <div class="bno">BOOK 10</div>
+        <h3>存储运维深度手册</h3>
+        <p>df 显示有空间为什么写不进去、2TB 的数据为什么吃掉 11TB、一块盘慢到什么程度该换、<code>rm -rf</code> 之后到底还能救回多少。从一块盘的寿命讲到一次数据抢救。</p>
+        <div class="bmeta"><span>20 章</span><span>2.4 万字</span><span>126 页</span></div>
+        <div class="blinks">
+          <a href="storage-book/存储运维深度手册.html">阅读</a>
+          <a class="pdf" href="storage-book/存储运维深度手册.pdf">PDF</a>
+        </div>
+      </article>
+      <article class="bk">
+        <div class="bno">BOOK 11</div>
+        <h3>中间件运维深度手册</h3>
+        <p>缓存为什么在最不该失效的时刻集体失效、消息为什么越积越多、一次重启为什么引发十分钟的 rebalance 风暴、<code>acks=all</code> 为什么仍然会丢数据。Redis → Kafka → 其他中间件，一条链走完。</p>
+        <div class="bmeta"><span>24 章</span><span>4.9 万字</span><span>267 页</span></div>
+        <div class="blinks">
+          <a href="middleware-book/中间件运维深度手册.html">阅读</a>
+          <a class="pdf" href="middleware-book/中间件运维深度手册.pdf">PDF</a>
+        </div>
+      </article>
+
+      <article class="bk">
+        <div class="bno">BOOK 12</div>
+        <h3>K8s 控制面与 etcd 运维手册</h3>
+        <p>业务 Pod 出问题影响一个服务，控制面出问题影响<b>所有服务的所有变更</b>。etcd 的 quorum、apiserver 的八道关卡、为什么一半的“集群变慢”最后都归因到某个 webhook、一年后必爆的证书。22 章。</p>
+        <div class="bmeta"><span>22 章</span><span>4.1 万字</span><span>178 页</span></div>
+        <div class="blinks">
+          <a href="k8s-cp-book/K8s控制面与etcd运维手册.html">阅读</a>
+          <a class="pdf" href="k8s-cp-book/K8s控制面与etcd运维手册.pdf">PDF</a>
+        </div>
+      </article>
+
+      <article class="bk">
+        <div class="bno">BOOK 13</div>
+        <h3>混沌工程与演练体系</h3>
+        <p>“我们做了备份”和“我们知道备份能用”之间，隔着一次真的恢复演练。稳态假设、爆炸半径、故障注入全景、Redis/MySQL/Kafka 数据层实验、应用退化的六种自杀方式、GameDay 与红蓝对抗、SLO 驱动的选题。21 章。</p>
+        <div class="bmeta"><span>21 章</span><span>7.0 万字</span><span>285 页</span></div>
+        <div class="blinks">
+          <a href="chaos-book/混沌工程与演练体系.html">阅读</a>
+          <a class="pdf" href="chaos-book/混沌工程与演练体系.pdf">PDF</a>
+        </div>
+      </article>
+
+      <article class="bk">
+        <div class="bno">BOOK 14</div>
+        <h3>Windows Server 与 AD 运维</h3>
+        <p>“重启一下试试”是 Windows 运维最常被嘲笑的一句话，也是它最常有效的一句话——因为多数人不清楚服务之间的依赖顺序。域林与 OU 怎么划、Kerberos 票据与 SPN、DNS 错了域就起不来、FSMO 与复制排障、LSDOU 与慢启动、NTFS 与 DFS、证书与 LDAPS、Tier 模型与 DCSync、备份与权威恢复，以及一次 2 小时 32 分的事故复盘。15 章。</p>
+        <div class="bmeta"><span>15 章</span><span>5.2 万字</span><span>170 页</span></div>
+        <div class="blinks">
+          <a href="win-book/WindowsServer与AD运维手册.html">阅读</a>
+          <a class="pdf" href="win-book/WindowsServer与AD运维手册.pdf">PDF</a>
+        </div>
+      </article>
+
+      <article class="bk">
+        <div class="bno">BOOK 15</div>
+        <h3>信创与国产化替换运维</h3>
+        <p>把一个跑熟了二十年的 x86 + Windows + Oracle 栈，整体搬到另一套指令集、另一套内核、另一套生态上——而业务不能停。鲲鹏/飞腾/海光/龙芯的真实差异、麒麟的 KySec 与 openEuler 的包管理、glibc 与 AVX 造成的四种“跑不了”、达梦/金仓/OceanBase 的类型陷阱、用二分法定位那 47 行错数据、TongWeb 的子类优先类加载、ARM 上的 GC 线程与代码缓存、跨中心复制的脑裂、KySec 静默拦截与补丁重置的 sysctl，以及一次延期 5 个月的完整复盘。17 章。</p>
+        <div class="bmeta"><span>17 章</span><span>7.1 万字</span><span>243 页</span></div>
+        <div class="blinks">
+          <a href="xc-book/信创与国产化替换运维手册.html">阅读</a>
+          <a class="pdf" href="xc-book/信创与国产化替换运维手册.pdf">PDF</a>
+        </div>
+      </article>
+
+      <article class="bk">
+        <div class="bno">BOOK 16</div>
+        <h3>JVM 运行时与调优</h3>
+        <p>大多数人管 JVM 的办法是\“堆调大一点、GC 换个收集器\”。可真正让线上停摆的，往往是堆外那几百兆、是代码缓存满了之后悄悄退化的 JIT、是 Metaspace 里那只吃类的 ClassLoader、是一个没配 AlwaysPreTouch 的大页。这本从六个内存池的账本讲到对象的一生，从双亲委派的三次破坏讲到 C1/C2 的乐观假设与逆优化，从卡表与 RSet 讲到 G1 的 Humongous 与 ZGC 的染色指针，最后落在容器里的 30% 账单、ARM 上要多给一倍的代码缓存、以及 12 种 OOM 各自的根因。19 章。</p>
+        <div class="bmeta"><span>19 章</span><span>7.2 万字</span><span>173 页</span></div>
+        <div class="blinks">
+          <a href="jvm-book/JVM运行时与调优手册.html">阅读</a>
+          <a class="pdf" href="jvm-book/JVM运行时与调优手册.pdf">PDF</a>
+        </div>
+      </article>
+
+      <article class="bk">
+        <div class="bno">BOOK 17 · 新增</div>
+        <h3>网络设备与机房</h3>
+        <p>前面十六本讲的都是服务器上跑的东西，这一本讲服务器下面。为什么 <code>ping</code> 通、丢包 0% 却还是慢？因为 CRC 错误默认不在任何监控里。为什么 Trunk 改一行就全网断？因为 allowed vlan 是覆盖不是追加。为什么双电源插了还是会断电？因为两个都插在同一个 PDU 上。从双绞线为什么是绞的、光模块上的 SR 是什么意思，到 STP 一分钟打挂一个机房的环路、NAT 池耗尽、健康检查把好机器全摘了；再到 UPS 电池温度每升 10 度寿命减半、机柜进风比机房热 10 度、以及一条光纤被折成 90 度。再往下是四套主机防火墙（iptables / nftables / firewalld / ufw 其实是两层四个工具）、<code>ip rule</code> 策略路由与 VRF、以及 <code>tc</code> 的限速、QoS 和 <code>netem</code> 造故障。最后是 12 个真实故障档案和 8 个能在虚拟机里跑完的实验。17 章。</p>
+        <div class="bmeta"><span>17 章</span><span>5.4 万字</span><span>231 页</span></div>
+        <div class="blinks">
+          <a href="netdev-book/网络设备与机房运维手册.html">阅读</a>
+          <a class="pdf" href="netdev-book/网络设备与机房运维手册.pdf">PDF</a>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ================= 七套实验 ================= -->
+  <section class="sec" id="labs">
+    <div class="sec-h"><h2>七套实验</h2><span>全部可跑，每个都有断言验收</span></div>
+    <p class="sec-d">纯 Python 标准库，不装数据库、不装 Nginx、不装 Docker、不装安全工具，<code>python run_all.py</code> 一次跑完。数字都是跑出来的，不是估的。</p>
+
+    <div class="labs">
+      <a class="lab" href="ops-labs/index.html">
+        <div class="lno">LAB 01</div>
+        <h4>Ops Labs<br>实验仓库</h4>
+        <div class="ln">8 个实验</div>
+        <p>Dockerfile 从 1GB 瘦到 130MB、Compose 全栈、K8s 故意搞坏 5 次、三份等价流水线、Prometheus 全套告警、Ansible 幂等。</p>
+        <div class="go">看清单</div>
+      </a>
+
+      <a class="lab" href="docker-labs/index.html">
+        <div class="lno">LAB 02 · 新增</div>
+        <h4>Docker Labs<br>实验仓库</h4>
+        <div class="ln">8 个实验</div>
+        <p>镜像分层 whiteout、缓存失效链、copy-up 搬 10GB 文件、cgroup 限流 55.8%、iptables 规则拖慢建连、ndots 查询放大、1013MB 瘦到 149MB、退出码诊断。</p>
+        <div class="go">看清单</div>
+      </a>
+
+      <a class="lab" href="model-labs/index.html">
+        <div class="lno">LAB 03</div>
+        <h4>Model Labs<br>实验仓库</h4>
+        <div class="ln">8 个实验</div>
+        <p>数据清洗四步打分、手写反向传播梯度校验、五个训练 bug 复现、LoRA 的 label mask、RAG 四轮召回、Agent 越权拒绝、压测到饱和。</p>
+        <div class="go">看清单</div>
+      </a>
+
+      <a class="lab" href="prom-labs/index.html">
+        <div class="lno">LAB 04</div>
+        <h4>Prom Labs<br>实验仓库</h4>
+        <div class="ln">6 个实验</div>
+        <p>基数体检（29,264 → 408 条序列）、880 行迷你 PromQL 引擎、告警反模式检查、燃烧率对比、relabel 模拟、真抓一次 /metrics。</p>
+        <div class="go">看清单</div>
+      </a>
+
+      <a class="lab" href="mysql-labs/index.html">
+        <div class="lno">LAB 05</div>
+        <h4>MySQL Labs<br>实验仓库</h4>
+        <div class="ln">8 个实验</div>
+        <p>页分裂填充率、索引成本临界点、MVCC 六条可见性规则、Next-Key 推演与死锁环、并行复制延迟、慢日志指纹、PITR 跳误删、四种分片迁移量。</p>
+        <div class="go">看清单</div>
+      </a>
+
+      <a class="lab" href="nginx-labs/index.html">
+        <div class="lno">LAB 06</div>
+        <h4>Nginx Labs<br>实验仓库</h4>
+        <div class="ln">8 个实验</div>
+        <p>location 匹配引擎、11 个请求阶段轨迹、proxy_pass 十种 URI 结果、四种负载均衡扩容迁移、漏桶三模式、缓存击穿、日志归因、reload 排空。</p>
+        <div class="go">看清单</div>
+      </a>
+
+      <a class="lab" href="sec-labs/index.html">
+        <div class="lno">LAB 07</div>
+        <h4>Sec Labs<br>实验仓库</h4>
+        <div class="ln">8 个实验</div>
+        <p>密码哈希成本（8.3ms vs 277.8 天）、JWT 四验证器矩阵、TLS 评分、RBAC 三条提权路径、容器逃逸距离、WAF 52% 绕过率、NAT 误报、应急损失 33,200 vs 6,427 元。</p>
+        <div class="go">看清单</div>
+      </a>
+    </div>
+  </section>
+
+  <!-- ================= 十条路线 ================= -->
+  <section class="sec" id="routes">
+    <div class="sec-h"><h2>十三条路线</h2><span>按你的处境选，不必从头读到尾</span></div>
+    <p class="sec-d">书是线性写的，但读不必线性。下面十条是按“你现在要解决的问题”排的。</p>
+
+    <div class="routes">
+      <div class="rt">
+        <div class="rt-h"><b>零基础转运维</b><i>约 8 周</i></div>
+        <div class="rt-s">没碰过服务器，想系统补一遍</div>
+        <ol>
+          <li><a href="it-ops-book/IT运维入门到实战.html">IT 运维入门</a>通读，Linux 与网络两章动手做</li>
+          <li><a href="docker-book/Docker与容器技术深度手册.html#ch01">Docker 手册</a>前 14 章：从 namespace 读到端口映射，配 <a href="docker-labs/index.html#lab1">LAB 1–3</a></li>
+          <li>配 <a href="ops-labs/index.html">Ops Labs</a> 的实验 1–4：Dockerfile、Compose、K8s、流水线</li>
+          <li><a href="k8s-book/Kubernetes深度手册.html">K8s 手册</a>读到第 3 部分，重点是调度与网络</li>
+          <li><a href="nginx-book/Nginx运维深度手册.html">Nginx 手册</a>第 1–10 章，能独立配一个反代站点</li>
+          <li><a href="prom-book/Prometheus可观测性深度手册.html">Prometheus 手册</a>前 12 章，会写 PromQL 与告警</li>
+        </ol>
+      </div>
+
+      <div class="rt">
+        <div class="rt-h"><b>已有基础，补深度</b><i>约 6 周</i></div>
+        <div class="rt-s">会用，但说不清底层为什么</div>
+        <ol>
+          <li><a href="docker-book/Docker与容器技术深度手册.html#ch08">Docker 第 8 章</a>：写时复制，配 <a href="docker-labs/index.html#lab3">LAB 3</a> 看 10GB 文件怎么被搬走</li>
+          <li><a href="docker-book/Docker与容器技术深度手册.html#ch15">Docker 第 15–17 章</a>：cgroups 两本账、运行时内存，配 <a href="docker-labs/index.html#lab4">LAB 4</a></li>
+          <li><a href="k8s-book/Kubernetes深度手册.html#ch05">K8s 第 5 章</a>：一个 Pod 的 300ms 全链路</li>
+          <li><a href="mysql-book/MySQL运维深度手册.html#ch02">MySQL 第 2–3 章</a>：页、区、B+ 树，配 <a href="mysql-labs/index.html#lab1">LAB 1</a> 看页分裂</li>
+          <li><a href="nginx-book/Nginx运维深度手册.html#ch03">Nginx 第 3 章</a>：11 个请求阶段，配 <a href="nginx-labs/index.html#lab2">LAB 2</a></li>
+        </ol>
+      </div>
+
+      <div class="rt">
+        <div class="rt-h"><b>AI 工程 / 平台方向</b><i>约 7 周</i></div>
+        <div class="rt-s">要交付模型，也要它稳定跑着</div>
+        <ol>
+          <li><a href="model-book/AI模型开发深度手册.html">AI 模型开发</a>第 1–3 部分：数据、评估、训练</li>
+          <li>配 <a href="model-labs/index.html">Model Labs</a>：清洗打分、梯度校验、五个训练 bug</li>
+          <li><a href="model-book/AI模型开发深度手册.html#ch18">第 6–7 部分</a>：RAG、Agent、MLOps</li>
+          <li><a href="k8s-book/Kubernetes深度手册.html#ch12">K8s 资源与调度</a>：GPU 与 QoS</li>
+          <li><a href="prom-book/Prometheus可观测性深度手册.html#ch14">Prometheus 第 14–18 章</a>：给推理服务配 SLO</li>
+        </ol>
+      </div>
+
+      <div class="rt">
+        <div class="rt-h"><b>安全加固与应急</b><i>约 5 周</i></div>
+        <div class="rt-s">要回答“我们到底防住了什么”</div>
+        <ol>
+          <li><a href="sec-book/安全运维深度手册.html#ch01">第 1–4 章</a>：威胁建模、认证、授权、零信任——地基</li>
+          <li><a href="sec-book/安全运维深度手册.html#ch05">第 5–9 章</a>：主机基线、SSH、SELinux、防火墙、TLS</li>
+          <li><a href="sec-book/安全运维深度手册.html#ch10">第 10–14 章</a>：注入、SSRF、WAF、DDoS，配 <a href="sec-labs/index.html#lab6">LAB 6</a></li>
+          <li><a href="sec-book/安全运维深度手册.html#ch15">第 15–17 章</a>：容器逃逸、RBAC、PSA，配 <a href="sec-labs/index.html#lab5">LAB 5</a></li>
+          <li><a href="sec-book/安全运维深度手册.html#ch21">第 21–24 章</a>：审计、检测、应急、复盘，配 <a href="sec-labs/index.html#lab8">LAB 8</a></li>
+        </ol>
+      </div>
+
+      <div class="rt">
+        <div class="rt-h"><b>稳定性与灾备</b><i>约 4 周</i></div>
+        <div class="rt-s">要回答“机房挂了怎么办、误删了怎么办”</div>
+        <ol>
+          <li><a href="dr-book/灾备与容灾深度手册.html#ch00">第 0–4 章</a>：可用性怎么算、故障从哪来、RTO/RPO 怎么定</li>
+          <li><a href="dr-book/灾备与容灾深度手册.html#ch06">第 6–9 章</a>：备份六种形态、一致性、备份系统自身、介质与保留</li>
+          <li><a href="dr-book/灾备与容灾深度手册.html#ch13">第 13 章</a>：PITR——误删之后到底能恢复到哪一秒</li>
+          <li><a href="dr-book/灾备与容灾深度手册.html#ch15">第 15–18 章</a>：同城双活、两地三中心、云上多 AZ、单元化多活</li>
+          <li><a href="dr-book/灾备与容灾深度手册.html#ch20">第 20–22 章</a>：切流、回切、脑裂处置</li>
+          <li><a href="dr-book/灾备与容灾深度手册.html#ch25">第 23–28 章</a>：预案、组织、演练，最后一章给完整实战案例</li>
+        </ol>
+      </div>
+
+      <div class="rt">
+        <div class="rt-h"><b>存储与容量</b><i>约 3 周</i></div>
+        <div class="rt-s">要回答“盘满了怎么办、盘慢了是谁的问题”</div>
+        <ol>
+          <li><a href="storage-book/存储运维深度手册.html#ch01">第 1–2 章</a>：一块盘的四段延迟、IO 栈从应用到落盘</li>
+          <li><a href="storage-book/存储运维深度手册.html#ch03">第 3–5 章</a>：文件系统选择、df 有空间却写不进、fsck 与数据抢救</li>
+          <li><a href="storage-book/存储运维深度手册.html#ch06">第 6–8 章</a>：RAID 写惩罚、LVM 三段式、容量规划怎么算</li>
+          <li><a href="storage-book/存储运维深度手册.html#ch09">第 9–11 章</a>：NFS 卡死、对象存储、Ceph 的 CRUSH 与 min_size</li>
+          <li><a href="storage-book/存储运维深度手册.html#ch12">第 12–14 章</a>：快照、备份怎么选介质、rm -rf 之后怎么救</li>
+          <li><a href="storage-book/存储运维深度手册.html#ch15">第 15–19 章</a>：调优、故障处置、K8s 与云盘、速查表、一次真实的 47 分钟</li>
+        </ol>
+      </div>
+
+      <div class="rt">
+        <div class="rt-h"><b>中间件与缓存</b><i>约 4 周</i></div>
+        <div class="rt-s">要回答“缓存为什么扛不住、消息为什么积压”</div>
+        <ol>
+          <li><a href="middleware-book/中间件运维深度手册.html#ch01">第 1 章</a>：中间件的四个共性——连接、线程、内存、落盘</li>
+          <li><a href="middleware-book/中间件运维深度手册.html#ch02">第 2–3 章</a>：Redis 内存模型、过期与淘汰的区别</li>
+          <li><a href="middleware-book/中间件运维深度手册.html#ch07">第 7 章</a>：穿透、击穿、雪崩——三者的解法没有重叠</li>
+          <li><a href="middleware-book/中间件运维深度手册.html#ch09">第 9–11 章</a>：ISR 与 acks、rebalance、积压排查</li>
+          <li><a href="middleware-book/中间件运维深度手册.html#ch16">第 16–18 章</a>：通用处置流程、容量规划、热点打散</li>
+          <li><a href="middleware-book/中间件运维深度手册.html#ch22">第 22–23 章</a>：速查表，和一个晚上的三次故障</li>
+        </ol>
+      </div>
+
+      <div class="rt">
+        <div class="rt-h"><b>控制面与 etcd</b><i>约 4 周</i></div>
+        <div class="rt-s">要回答“集群为什么僵住了、证书什么时候过期”</div>
+        <ol>
+          <li><a href="k8s-cp-book/K8s控制面与etcd运维手册.html#ch00">第 0 章</a>：一个 200ms 磁盘延迟如何滚成全站故障</li>
+          <li><a href="k8s-cp-book/K8s控制面与etcd运维手册.html#ch01">第 1–3 章</a>：quorum 为什么必须奇数、fsync 三个数字、备份与恢复</li>
+          <li><a href="k8s-cp-book/K8s控制面与etcd运维手册.html#ch04">第 4–6 章</a>：请求的八道关卡、审计日志、CRD 的真实代价</li>
+          <li><a href="k8s-cp-book/K8s控制面与etcd运维手册.html#ch07">第 7–9 章</a>：Pending 排查、自愈为什么静默失效、webhook 埋的雷</li>
+          <li><a href="k8s-cp-book/K8s控制面与etcd运维手册.html#ch14">第 14 章</a>：证书——一年后必爆的那颗炸弹</li>
+          <li><a href="k8s-cp-book/K8s控制面与etcd运维手册.html#ch20">第 20–21 章</a>：速查表，和一次 47 分钟的事故复盘</li>
+        </ol>
+      </div>
+
+      <div class="rt">
+        <div class="rt-h"><b>混沌与演练</b><i>约 5 周</i></div>
+        <div class="rt-s">要做演练，或者想知道“我们的系统到底能不能扛”</div>
+        <ol>
+          <li><a href="chaos-book/混沌工程与演练体系.html#ch00">第 0 章</a>：你不知道的故障，为什么一定会以最贵的方式出现</li>
+          <li><a href="chaos-book/混沌工程与演练体系.html#ch01">第 1–2 章</a>：可证伪的假设、爆炸半径的四个维度</li>
+          <li><a href="chaos-book/混沌工程与演练体系.html#ch03">第 3 章</a>：注入手段全景——tc、iptables、dmsetup、stress-ng、chaos-mesh</li>
+          <li><a href="chaos-book/混沌工程与演练体系.html#ch04">第 4–6 章</a>：网络、磁盘、CPU 内存三类底层故障</li>
+          <li><a href="chaos-book/混沌工程与演练体系.html#ch09">第 9–11 章</a>：Redis/MySQL/Kafka 数据层，和应用退化的六种死法</li>
+          <li><a href="chaos-book/混沌工程与演练体系.html#ch12">第 12–14 章</a>：从一次性实验到常态化、GameDay 组织、红蓝对抗</li>
+          <li><a href="chaos-book/混沌工程与演练体系.html#ch19">第 19–20 章</a>：速查表，和一个团队从 0 到 1 的 90 天</li>
+        </ol>
+      </div>
+
+      <div class="rt">
+        <div class="rt-h"><b>Windows 与 AD</b><i>约 6 周</i></div>
+        <div class="rt-s">管着域控，或者正准备接过来</div>
+        <ol>
+          <li><a href="win-book/WindowsServer与AD运维手册.html#ch00">第 0 章</a>：域控一挂，全公司都登不上电脑了</li>
+          <li><a href="win-book/WindowsServer与AD运维手册.html#ch01">第 1–2 章</a>：域、树、林、OU 怎么划，以及 DN、属性、Schema、GC</li>
+          <li><a href="win-book/WindowsServer与AD运维手册.html#ch03">第 3–4 章</a>：Kerberos 票据与三个经典报错；DNS 错了域就起不来</li>
+          <li><a href="win-book/WindowsServer与AD运维手册.html#ch05">第 5–6 章</a>：FSMO、只读域控、KCC、桥头服务器与复制排障</li>
+          <li><a href="win-book/WindowsServer与AD运维手册.html#ch07">第 7–8 章</a>：LSDOU 与慢启动；NTFS 权限、配额、DFS 与 DFS-R</li>
+          <li><a href="win-book/WindowsServer与AD运维手册.html#ch09">第 9–10 章</a>：证书与 LDAPS；Tier 模型、DCSync 审计、信任关系</li>
+          <li><a href="win-book/WindowsServer与AD运维手册.html#ch11">第 11–12 章</a>：域控数量与备份恢复，一次 2 小时 32 分的事故复盘</li>
+          <li><a href="win-book/WindowsServer与AD运维手册.html#ch13">第 13–14 章</a>：速查表，和从零搭一套最小可用 AD 环境的完整实验</li>
+        </ol>
+      </div>
+      <div class="rt">
+        <div class="rt-h"><b>信创与国产化替换</b><i>约 8 周</i></div>
+        <div class="rt-s">正在做信创改造，或者要接手一套已经迁过去的系统</div>
+        <ol>
+          <li><a href="xc-book/信创与国产化替换运维手册.html#ch00">第 0 章</a>：一台服务器换了，为什么整个系统都崩了</li>
+          <li><a href="xc-book/信创与国产化替换运维手册.html#ch01">第 1–2 章</a>：栈的全景排布；ARM、x86 兼容、LoongArch 的真实差异</li>
+          <li><a href="xc-book/信创与国产化替换运维手册.html#ch03">第 3–4 章</a>：麒麟的 KySec、openEuler 的包管理；四种“跑不了”</li>
+          <li><a href="xc-book/信创与国产化替换运维手册.html#ch05">第 5–6 章</a>：DATE 丢时间、NUMBER 精度、`''`/NULL；用二分法定位错行</li>
+          <li><a href="xc-book/信创与国产化替换运维手册.html#ch07">第 7–8 章</a>：子类优先的类加载；ARM 上的 GC 线程与代码缓存</li>
+          <li><a href="xc-book/信创与国产化替换运维手册.html#ch09">第 9–10 章</a>：同样配置慢 3 倍的八个真因；四阶段迁移法</li>
+          <li><a href="xc-book/信创与国产化替换运维手册.html#ch12">第 12–13 章</a>：跨中心复制的脑裂；KySec 静默拦截与补丁重置的 sysctl</li>
+          <li><a href="xc-book/信创与国产化替换运维手册.html#ch15">第 15–16 章</a>：按症状查的速查表，和从零搭一套验证环境</li>
+        </ol>
+      <div class="rt">
+        <div class="rt-h"><b>JVM 调优与排障</b><i>约 5 周</i></div>
+        <div class="rt-s">线上 OOM、Full GC 长停顿、或者要把一个服务搬进容器</div>
+        <ol>
+          <li><a href="jvm-book/JVM运行时与调优手册.html#ch00">第 0–1 章</a>：堆给了 8G 为什么还 OOM；六个内存池各自的账本与参数</li>
+          <li><a href="jvm-book/JVM运行时与调优手册.html#ch02">第 2–3 章</a>：TLAB、晋升与动态年龄；四种引用与八种隐形引用</li>
+          <li><a href="jvm-book/JVM运行时与调优手册.html#ch04">第 4–5 章</a>：双亲委派的三次破坏；C1/C2、内联、逆优化</li>
+          <li><a href="jvm-book/JVM运行时与调优手册.html#ch06">第 6–7 章</a>：线程数三层限制；锁升级与伪共享</li>
+          <li><a href="jvm-book/JVM运行时与调优手册.html#ch08">第 8–10 章</a>：卡表与 RSet；Parallel 的 Full GC 风暴；G1 的 Humongous</li>
+          <li><a href="jvm-book/JVM运行时与调优手册.html#ch11">第 11–12 章</a>：染色指针与读屏障；用一份真实日志算出停顿与根因</li>
+          <li><a href="jvm-book/JVM运行时与调优手册.html#ch13">第 13–14 章</a>：容器里的 30% 账单；ARM 上为何要多给一倍代码缓存</li>
+          <li><a href="jvm-book/JVM运行时与调优手册.html#ch15">第 15–16 章</a>：jcmd/JFR/Arthas；12 种 OOM 与它们的根因</li>
+        </ol>
+      </div>
+      </div>
+      <div class="rt">
+        <div class="rt-h"><b>网络与机房</b><i>约 4 周</i></div>
+        <div class="rt-s">应用运维想补网络，或者要接手机房、管供电制冷</div>
+        <ol>
+          <li><a href="netdev-book/网络设备与机房运维手册.html#ch00">第 0 章</a>：一次超时，从网线查到空调</li>
+          <li><a href="netdev-book/网络设备与机房运维手册.html#ch01">第 1 章</a>：CRC 错误为什么是物理层的铁证；<code>-40 dBm</code> 就是没有光</li>
+          <li><a href="netdev-book/网络设备与机房运维手册.html#ch02">第 2 章</a>：MTU 只影响大包；Trunk 的 allowed vlan 是覆盖不是追加</li>
+          <li><a href="netdev-book/网络设备与机房运维手册.html#ch03">第 3 章</a>：环路是自放大系统，第一反应是拔线不是登录</li>
+          <li><a href="netdev-book/网络设备与机房运维手册.html#ch05">第 5、6 章</a>：防火墙第一条匹配即停；健康检查不能查共享依赖</li>
+          <li><a href="netdev-book/网络设备与机房运维手册.html#ch08">第 8、9 章</a>：双路必须拉闸测过；看进风温度不看机房温度</li>
+          <li><a href="netdev-book/网络设备与机房运维手册.html#ch11">第 11–13 章</a>：两端同时抓包；先切片再纵深</li>
+          <li><a href="netdev-book/网络设备与机房运维手册.html#ch14">第 14–16 章</a>：12 个故障档案；决策卡与 8 个 netns 实验</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 速查与工具 ================= -->
+  <section class="sec" id="tools">
+    <div class="sec-h"><h2>速查与工具</h2><span>值班时手边要有的东西</span></div>
+    <p class="sec-d">书是“回头查”的，速查卡是“贴在工位上”的。两份的定位不同。</p>
+
+    <div class="tools">
+      <div class="tool">
+        <div class="tno">CHEAT SHEET</div>
+        <h3>Nginx 速查表 · A4 四页</h3>
+        <p>按“你手边要解决的事”组织，不按章节顺序。斜杠矩阵用颜色分对错，绿底能抄、红底别抄；数字标了出处，来自 <code>nginx-labs</code> 模拟器。</p>
+        <div class="acts">
+          <a href="nginx-book/Nginx速查表.pdf">打印版 <i>PDF</i></a>
+          <a href="nginx-book/Nginx速查表.html">网页版 <i>HTML</i></a>
+        </div>
+      </div>
+
+      <div class="tool">
+        <div class="tno">CHEAT SHEET · SEC</div>
+        <h3>安全速查 · 第 27 章</h3>
+        <p>23 张表把全书压成几页：STRIDE 六问、JWT 三条铁律、SSH 六条必改、SELinux 三件套、容器九项检查、RBAC 高危组合、应急六阶段。</p>
+        <div class="acts">
+          <a href="sec-book/安全运维深度手册.html#ch27">打开速查 <i>CH 27</i></a>
+          <a href="sec-book/安全运维深度手册.pdf">整本 <i>PDF</i></a>
+        </div>
+      </div>
+
+      <div class="tool">
+        <div class="tno">SEARCH</div>
+        <h3>全文检索 · 415 章 · 3849 节</h3>
+        <p>十七本书 415 章、3849 个小节标题都建了索引。输关键词直接跳到具体小节，不是跳到章首再自己翻。</p>
+        <div class="acts">
+          <a href="ops-portal/index.html">打开检索页 <i>PORTAL</i></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 快速开始 ================= -->
+  <section class="sec" id="start">
+    <div class="sec-h"><h2>快速开始</h2><span>三分钟把七套实验跑一遍</span></div>    <p class="sec-d">只需要 Python 3.9+，无第三方依赖。所有实验都是模拟器，不碰你的真实环境。</p>
+
+    <pre class="term"><span class="c"># 环境自检：Python 版本、标准库、磁盘空间</span>
+<span class="p">$</span> python mysql-labs/00-setup/check-env.py
+
+<span class="c"># 逐套跑，每套打印实测数据并断言验收</span>
+<span class="p">$</span> python ops-labs/run_all.py
+<span class="p">$</span> python docker-labs/run_all.py
+<span class="p">$</span> python model-labs/run_all.py
+<span class="p">$</span> python prom-labs/run_all.py
+<span class="p">$</span> python mysql-labs/run_all.py
+<span class="p">$</span> python nginx-labs/run_all.py
+<span class="p">$</span> python sec-labs/run_all.py
+
+<span class="o">  [1/8] 页分裂与填充率 ..............</span> <span class="g">PASS</span>
+<span class="o">  [2/8] 索引成本临界点 ..............</span> <span class="g">PASS</span>
+<span class="o">  [3/8] MVCC 可见性 ................</span> <span class="g">PASS</span>
+<span class="o">  ...</span>
+<span class="g">  8/8 通过 · 10.2s</span>
+
+<span class="c"># 重新编译某本书（改完 src/*.md 之后）</span>
+<span class="p">$</span> cd docker-book &amp;&amp; python build.py</pre>
+  </section>
+
+</main>
+
+<footer class="wrap">
+  <div class="fl">
+    <a href="ops-portal/index.html">全文检索</a>
+    <a href="nginx-book/Nginx速查表.pdf">Nginx 速查表</a>
+    <a href="docker-book/Docker与容器技术深度手册.html#ch28">容器速查</a>
+    <a href="sec-book/安全运维深度手册.html#ch27">安全速查</a>
+    <a href="dr-book/灾备与容灾深度手册.html#ch27">灾备速查</a>
+    <a href="storage-book/存储运维深度手册.html#ch18">存储速查</a>
+    <a href="middleware-book/中间件运维深度手册.html#ch22">中间件速查</a>
+    <a href="k8s-cp-book/K8s控制面与etcd运维手册.html#ch20">控制面速查</a>
+    <a href="chaos-book/混沌工程与演练体系.html#ch19">混沌速查</a>
+    <a href="win-book/WindowsServer与AD运维手册.html#ch13">AD 速查</a>
+    <a href="xc-book/信创与国产化替换运维手册.html#ch15">信创速查</a>
+    <a href="jvm-book/JVM运行时与调优手册.html#ch15">JVM 速查</a>
+    <a href="netdev-book/网络设备与机房运维手册.html#ch16">网络速查</a>
+    <a href="it-ops-book/IT运维入门到实战.html">从第一本开始</a>
+  </div>
+  十七本书的源文件在各自的 <code>src/</code> 目录，改完在该目录跑 <code>python build.py</code> 重新编译。<br>
+  七套实验在 <code>ops-labs/</code>、<code>docker-labs/</code>、<code>model-labs/</code>、<code>prom-labs/</code>、<code>mysql-labs/</code>、<code>nginx-labs/</code>、<code>sec-labs/</code>，每套都有 README 写明验收标准。<br>
+  全部内容离线可用，不依赖任何外部服务。<br>
+  迁移到别的电脑、打包发给别人，看 <code>README.md</code>；改完内容在根目录跑 <code>python pack.py</code> 重新打包。
+</footer>
+
+<script>
+// 主题
+(function(){
+  var b = document.documentElement, t = document.getElementById('theme');
+  var saved = localStorage.getItem('kb-theme');
+  if (saved) b.setAttribute('data-theme', saved);
+  t.addEventListener('click', function(){
+    var next = b.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    b.setAttribute('data-theme', next);
+    localStorage.setItem('kb-theme', next);
+  });
+})();
+
+// 继续阅读：读各书记下的阅读位置
+(function(){
+  var books = {
+    'it-ops-book':'IT运维入门到实战','docker-book':'Docker与容器技术深度手册',
+    'k8s-book':'Kubernetes深度手册','model-book':'AI模型开发深度手册',
+    'prom-book':'Prometheus可观测性深度手册','mysql-book':'MySQL运维深度手册',
+    'nginx-book':'Nginx运维深度手册','sec-book':'安全运维深度手册',
+    'dr-book':'灾备与容灾深度手册','storage-book':'存储运维深度手册',
+    'middleware-book':'中间件运维深度手册','k8s-cp-book':'K8s控制面与etcd运维手册',
+    'chaos-book':'混沌工程与演练体系','win-book':'WindowsServer与AD运维手册',
+    'xc-book':'信创与国产化替换运维手册','jvm-book':'JVM运行时与调优手册',
+    'netdev-book':'网络设备与机房运维手册'
+  };
+  var ul = document.getElementById('resume');
+  if (!ul) return;
+  var items = [];
+  for (var k in books){
+    var v = null;
+    try { v = localStorage.getItem('kb-pos-' + k); } catch(e){}
+    if (v !== null && v !== '' && v !== '0') items.push({k:k, c:parseInt(v,10), t:books[k]});
+  }
+  if (!items.length) return;
+  items.sort(function(a,b){ return b.c - a.c; });
+  ul.innerHTML = items.slice(0,4).map(function(it){
+    var ch = String(it.c).padStart(2,'0');
+    return '<li><span class="tag">继续</span>' +
+      '<a href="' + it.k + '/' + it.t + '.html#ch' + ch + '">' + it.t + '</a>' +
+      '<span class="where">读到第 ' + it.c + ' 章</span></li>';
+  }).join('');
+  ul.classList.add('on');
+})();
+
+// 搜索：跳到门户检索页
+(function(){
+  var q = document.getElementById('q');
+  function go(){
+    var v = q.value.trim();
+    if (!v) return;
+    location.href = 'ops-portal/index.html?q=' + encodeURIComponent(v);
+  }
+  q.addEventListener('keydown', function(e){ if (e.key === 'Enter') go(); });
+  document.querySelectorAll('.hint b').forEach(function(el){
+    el.addEventListener('click', function(){
+      q.value = el.dataset.k;
+      go();
+    });
+  });
+})();
+</script>
+</body>
+</html>

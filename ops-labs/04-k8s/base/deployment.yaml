@@ -1,0 +1,114 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-api
+  namespace: demo
+  labels:
+    app.kubernetes.io/name: demo-api
+    app.kubernetes.io/part-of: ops-labs
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3          # 默认保留 10 个 ReplicaSet，占 etcd 空间
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1                  # 最多多出 1 个
+      maxUnavailable: 0            # 保证更新期间容量不下降
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: demo-api
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: demo-api
+      annotations:
+        # 改这个值会触发滚动更新（用于"配置变了但镜像没变"的场景）
+        configmap/checksum: "v1"
+    spec:
+      # ---------- 安全上下文（Pod 级） ----------
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      # ---------- 调度：尽量打散到不同节点 ----------
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway   # 单节点集群不会卡住；生产可改 DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: demo-api
+      containers:
+        - name: api
+          image: demo-api:1.0
+          imagePullPolicy: IfNotPresent   # 本地 kind 用 load 进来的镜像，不要 Always
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: demo-config
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: demo-secret
+                  key: DATABASE_URL
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+          # ---------- 资源：requests 决定调度，limits 决定上限 ----------
+          resources:
+            requests:
+              cpu: 100m
+              memory: 96Mi
+            limits:
+              memory: 256Mi        # 只限内存不限 CPU，避免被限流（CPU 限流会拉高延迟）
+          # ---------- 三种探针，作用完全不同 ----------
+          startupProbe:            # 启动慢时用它，成功后另外两个才开始计时
+            httpGet:
+              path: /healthz
+              port: http
+            failureThreshold: 30
+            periodSeconds: 2       # 最多给 60 秒启动时间
+          livenessProbe:           # 失败会重启容器 —— 只用来判断"进程死没死"
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          readinessProbe:          # 失败会从 Service 摘掉 —— 用来判断"能不能接流量"
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 2
+          # ---------- 生命周期钩子 ----------
+          lifecycle:
+            preStop:
+              exec:
+                # 让 kube-proxy 有时间把 Pod 从 iptables 里摘掉再退出，避免 502
+                command: ["sh", "-c", "sleep 5"]
+          # ---------- 容器级安全 ----------
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true    # 需要写临时文件时用 emptyDir 挂进去
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+      terminationGracePeriodSeconds: 30

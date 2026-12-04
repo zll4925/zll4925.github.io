@@ -1,0 +1,33 @@
+{"question": "服务器磁盘满了，日志写不进去怎么办", "gold": "disk-full"}
+{"question": "df 显示 100% 但 du 加起来没那么多，是什么原因", "gold": "disk-full"}
+{"question": "怎么找出是哪个目录占满了空间", "gold": "disk-full"}
+{"question": "机器负载很高，但 CPU 看起来不忙", "gold": "cpu-high"}
+{"question": "top 里 sy 这一列很高说明什么", "gold": "cpu-high"}
+{"question": "怎么定位到具体哪个函数在耗 CPU", "gold": "cpu-high"}
+{"question": "进程莫名其妙消失了，怀疑被系统杀掉", "gold": "oom"}
+{"question": "free 显示还有很多内存，为什么应用还是 OOM", "gold": "oom"}
+{"question": "容器一直重启，Last State 是 OOMKilled", "gold": "oom"}
+{"question": "新建的 Pod 一直卡在 Pending 不动", "gold": "pod-pending"}
+{"question": "节点资源明明够，Pod 为什么调度不上去", "gold": "pod-pending"}
+{"question": "PVC 一直 Pending 导致 Pod 起不来", "gold": "pod-pending"}
+{"question": "接口大面积超时，但服务器 CPU 和内存都不高", "gold": "conn-pool"}
+{"question": "数据库上看到很多 Sleep 连接", "gold": "conn-pool"}
+{"question": "连接池被打满了怎么排查", "gold": "conn-pool"}
+{"question": "网站提示证书不安全，怎么查什么时候到期", "gold": "cert-expire"}
+{"question": "手机能打开但 Java 客户端报证书错误", "gold": "cert-expire"}
+{"question": "域名解析不了，怎么判断是哪一级 DNS 出了问题", "gold": "dns-fail"}
+{"question": "K8s 里访问外部服务经常卡五秒", "gold": "dns-fail"}
+{"question": "网关报 502，但后端服务看着是活的", "gold": "http-502"}
+{"question": "日志按天切割了，但磁盘空间还是没释放", "gold": "log-rotate"}
+{"question": "容器反复重启，日志里看不出明显报错", "gold": "pod-crashloop"}
+{"question": "请求等了很久最后返回 504", "gold": "http-504"}
+{"question": "数据库某条查询特别慢，怎么优化", "gold": "slow-query"}
+{"question": "Redis 内存满了开始报错", "gold": "redis-evict"}
+{"question": "服务器上 TIME_WAIT 数量特别多", "gold": "tcp-timewait"}
+{"question": "健康检查太严格导致服务被反复重启", "gold": "k8s-probe"}
+{"question": "Nginx 怎么配置上游长连接", "gold": "nginx-config"}
+{"question": "备份文件有了，但不知道怎么验证能不能恢复", "gold": "backup-restore"}
+{"question": "SSH 登录提示 Permission denied", "gold": "ssh-login"}
+{"question": "iostat 显示磁盘 util 一直是 100%", "gold": "disk-io"}
+{"question": "Java 服务每隔几分钟就卡一下", "gold": "java-gc"}
+{"question": "负载均衡把流量打到了已经假死的实例上", "gold": "lb-health"}

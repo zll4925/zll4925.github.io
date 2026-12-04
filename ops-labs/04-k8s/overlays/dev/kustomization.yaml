@@ -1,0 +1,17 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+
+# 开发环境：单副本、日志更详细、镜像用 dev 标签
+replicas:
+  - name: demo-api
+    count: 1
+
+images:
+  - name: demo-api
+    newTag: "1.0-dev"
+
+patches:
+  - path: patch-dev.yaml

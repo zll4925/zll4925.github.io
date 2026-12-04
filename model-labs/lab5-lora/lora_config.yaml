@@ -1,0 +1,37 @@
+# LoRA 微调配置。改这里，不用改训练脚本。
+# 参数含义见 model-book 第 18 章。
+
+base_model: Qwen/Qwen2.5-1.5B-Instruct
+# 显存不够就换更小的：Qwen/Qwen2.5-0.5B-Instruct
+# 或者打开 load_in_4bit（需要 bitsandbytes）
+
+lora:
+  r: 16                 # 秩。8～16 够用；任务越复杂越大，但边际收益递减
+  alpha: 32             # 缩放系数，通常取 2r
+  dropout: 0.05
+  target_modules:       # 只加在注意力投影上，性价比最高
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+  task_type: CAUSAL_LM
+
+train:
+  epochs: 3
+  batch_size: 2
+  grad_accum: 8         # 等效 batch = 2 * 8 = 16
+  lr: 2.0e-4            # LoRA 常用 1e-4 ~ 3e-4，比全参微调大一个量级
+  scheduler: cosine
+  warmup_ratio: 0.03
+  max_seq_len: 1024
+  bf16: true            # 老卡（V100）改成 false + fp16
+  gradient_checkpointing: true   # 用时间换显存
+
+data:
+  train: data/sample.jsonl
+  val_ratio: 0.1
+  system_prompt: 你是一个运维专家，回答简洁准确，给出可执行的命令。
+
+output:
+  dir: out/lora
+  save_strategy: epoch

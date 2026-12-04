@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nginx Labs · 8 个可运行的配置实验</title>
+<style>
+:root{
+  --paper:#fbfaf8;--card:#fff;--ink:#171717;--ink2:#4a4a4a;--ink3:#8a8580;
+  --line:#e8e4dd;--line2:#f2efea;--accent:#c0392b;--accent-soft:#fdf0ee;
+  --ok:#1a7f37;--warn:#a06000;--shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.04);
+}
+[data-theme="dark"]{
+  --paper:#141414;--card:#1c1c1c;--ink:#ececec;--ink2:#b4b4b4;--ink3:#7d7d7d;
+  --line:#2c2c2c;--line2:#232323;--accent:#e05a4a;--accent-soft:#2a1a18;
+  --ok:#4ec97a;--warn:#e0a54a;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.75;
+  font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--accent);text-decoration:none}
+code{font-family:"SF Mono",Menlo,Consolas,monospace;background:var(--line2);
+  padding:1px 6px;border-radius:4px;font-size:.87em;color:var(--accent)}
+pre{background:#1f2328;color:#e6edf3;padding:14px 18px;border-radius:10px;overflow:auto;
+  font-size:12.8px;line-height:1.7;margin:10px 0 0}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+pre .cm{color:#7d8b99}
+
+.bar{position:sticky;top:0;z-index:50;height:56px;display:flex;align-items:center;gap:18px;
+  padding:0 28px;background:color-mix(in srgb,var(--paper) 86%,transparent);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:15px;display:flex;align-items:center;gap:9px}
+.brand i{width:9px;height:9px;border-radius:2px;background:var(--accent)}
+.brand span{color:var(--ink3);font-weight:400;font-size:13px}
+.bar .navr{margin-left:auto;display:flex;align-items:center;gap:16px}
+.bar .back{font-size:13.5px;color:var(--ink2)}
+.bar .back:hover{color:var(--accent)}
+.tbtn{border:1px solid var(--line);background:var(--card);color:var(--ink2);width:34px;height:34px;
+  border-radius:8px;cursor:pointer;font-size:15px;display:grid;place-items:center}
+.tbtn:hover{border-color:var(--accent);color:var(--accent)}
+
+.wrap{max-width:960px;margin:0 auto;padding:0 28px}
+.hero{padding:64px 0 36px;border-bottom:1px solid var(--line)}
+.kicker{font-size:12px;letter-spacing:.22em;color:var(--accent);font-weight:700;margin-bottom:14px}
+h1{font-family:Georgia,"Songti SC",serif;font-size:clamp(32px,5vw,46px);margin:0 0 16px;
+  letter-spacing:.01em;line-height:1.2;font-weight:800}
+.hero p{font-size:16px;color:var(--ink2);max-width:680px;margin:0 0 26px}
+.setup{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;
+  box-shadow:var(--shadow)}
+.setup b{font-size:13px;letter-spacing:.04em;color:var(--accent)}
+.setup .req{display:flex;gap:26px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin-top:10px}
+.setup .req span b{color:var(--ink);font-weight:600;letter-spacing:0}
+
+.lab{padding:44px 0;border-bottom:1px solid var(--line);scroll-margin-top:74px}
+.lab-h{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+.lab-no{font-family:Georgia,serif;font-size:13px;color:var(--accent);font-weight:700;letter-spacing:.1em}
+.lab-h h2{font-size:21px;margin:0;letter-spacing:-.01em}
+.lab-d{font-size:14px;color:var(--ink2);margin:0 0 14px;max-width:760px}
+.lab-meta{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--ink3);margin-bottom:14px}
+.lab-meta em{font-style:normal;color:var(--accent);font-weight:600}
+.check{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--ok);
+  border-radius:8px;padding:12px 16px;font-size:13.2px;color:var(--ink2);margin-top:14px}
+.check b{color:var(--ok);font-size:12px;letter-spacing:.06em;display:block;margin-bottom:4px}
+.check ul{margin:4px 0 0;padding-left:18px}
+.check li{margin:2px 0}
+.out{background:var(--accent-soft);border-radius:8px;padding:10px 14px;font-size:13px;
+  color:var(--ink2);margin-top:12px}
+.out b{color:var(--accent)}
+
+.foot{padding:40px 0 70px;font-size:13px;color:var(--ink3)}
+.foot table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12.8px}
+.foot th,.foot td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+.foot th{color:var(--ink2);font-weight:600;font-size:12px;letter-spacing:.04em}
+@media(max-width:640px){.wrap{padding:0 18px}.hero{padding:40px 0 26px}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="brand"><i></i>Nginx Labs<span>· 8 个实验</span></div>
+  <div class="navr"><a class="back" href="../ops-portal/index.html">全文检索</a><a class="back" href="../index.html">← 首页</a></div>
+  <button class="tbtn" id="theme" title="切换主题">◐</button>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="kicker">NGINX · LOCATION · UPSTREAM · OPERATIONS</div>
+    <h1>不装 Nginx，<br>也能把匹配和执行跑一遍</h1>
+    <p>八个实验全部用 Python 标准库实现：自己实现 location 的五条匹配规则、自己跑 11 个请求阶段、
+       自己算 <code>proxy_pass</code> 的 URI 替换、自己模拟漏桶和一致性哈希环。
+       目的是把「为什么这条配置不生效」跑成可以看见的过程，而不是背结论。</p>
+    <div class="setup">
+      <b>环境要求</b>
+      <div class="req">
+        <span><b>Python</b> ≥ 3.9</span>
+        <span><b>依赖</b> 零第三方库</span>
+        <span><b>总耗时</b> 约 5 秒</span>
+        <span><b>不需要</b> Nginx / Docker / 网络</span>
+      </div>
+      <pre><code><span class="cm"># 一次跑完八个实验</span>
+python run_all.py
+
+<span class="cm"># 先看这台机器能跑哪几个</span>
+python 00-setup/check-env.py</code></pre>
+    </div>
+  </div>
+
+  <!-- 1 -->
+  <div class="lab" id="lab1">
+    <div class="lab-h"><span class="lab-no">LAB 01</span><h2>location 匹配引擎</h2></div>
+    <p class="lab-d">实现精确、<code>^~</code>、正则、最长前缀的完整匹配流程，把每一步的中间状态打出来：
+       试了哪些前缀、记住的最长的是谁、正则试到第几条命中。</p>
+    <div class="lab-meta"><span>对应 <em>第 5 章</em></span><span>用例 <em>9 条 URI</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab1-location/location.py</code></pre>
+    <div class="out"><b>实测：</b>9/9 命中符合预期。最值得看的是 <b>/static/images/a.js</b>——
+      最长前缀是 <code>/static/images/</code>，但它没有 <code>^~</code>，所以继续试正则，
+      最终命中 <code>~* \.(js|css)$</code>。<b>最长前缀只是候选，不是结果。</b></div>
+    <div class="check"><b>验收标准</b>
+      <ul><li>精确匹配优先于一切</li>
+      <li><code>^~</code> 且是最长前缀时跳过正则</li>
+      <li>最长前缀无 <code>^~</code> 时，正则优先</li>
+      <li>正则全不命中才回退到最长前缀</li>
+      <li><code>/apix</code> 不匹配 <code>/api/</code></li></ul></div>
+  </div>
+
+  <!-- 2 -->
+  <div class="lab" id="lab2">
+    <div class="lab-h"><span class="lab-no">LAB 02</span><h2>十一个请求处理阶段</h2></div>
+    <p class="lab-d">按 <code>POST_READ → … → LOG</code> 的顺序跑一遍请求，打印每个阶段看到的 URI。
+       重点复现三件事：<code>return</code> 能不能跳过鉴权、<code>rewrite last</code> 和
+       <code>break</code> 的区别、<code>try_files</code> 的内部跳转。</p>
+    <div class="lab-meta"><span>对应 <em>第 3 章</em></span><span>场景 <em>7 个</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab2-phases/phases.py</code></pre>
+    <div class="out"><b>实测：</b>7 个场景全部符合预期。两个关键现象：server 级 <code>return 200</code> 时
+      <b>ACCESS 阶段根本没执行</b>，<code>auth_basic</code> 形同虚设；
+      <code>rewrite break</code> 改了 URI 但 location 不变，<code>last</code> 会回到
+      <code>FIND_CONFIG</code> 重新匹配，新 location 的限流和鉴权重新跑一遍。</div>
+    <div class="check"><b>验收标准</b>
+      <ul><li><code>return</code> 之后 ACCESS 阶段不执行</li>
+      <li><code>break</code> 保留 location，<code>last</code> 重新匹配</li>
+      <li><code>limit_req</code> 在鉴权之前（超限直接 503）</li>
+      <li><code>try_files</code> 未命中时内部跳转并重新匹配</li></ul></div>
+  </div>
+
+  <!-- 3 -->
+  <div class="lab" id="lab3">
+    <div class="lab-h"><span class="lab-no">LAB 03</span><h2>proxy_pass 的 URI 替换</h2></div>
+    <p class="lab-d">给定 location 前缀、<code>proxy_pass</code> 目标和请求 URI，算出最终转发路径。
+       十个用例覆盖：有无 URI、末尾斜杠、查询串、rewrite 混用。</p>
+    <div class="lab-meta"><span>对应 <em>第 6 章</em></span><span>用例 <em>10 组</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab3-proxy/proxy_uri.py</code></pre>
+    <div class="out"><b>实测：</b>10/10 通过。两个斜杠坑：<code>location /api</code> + <code>proxy_pass http://b/</code>
+      转发成 <b>//users</b>；<code>proxy_pass http://b/v2</code>（末尾无斜杠）转发成 <b>/v2users</b>。
+      还有一个：<code>rewrite</code> 改过 URI 后再用带 URI 的 <code>proxy_pass</code>，替换逻辑失效。</div>
+    <div class="check"><b>验收标准</b>
+      <ul><li>无 URI 时原样透传</li>
+      <li>有 URI 时替换 location 前缀</li>
+      <li>末尾斜杠不成对时能算出双斜杠 / 粘连</li>
+      <li>查询串在 URI 里没有 <code>?</code> 时自动附加</li></ul></div>
+  </div>
+
+  <!-- 4 -->
+  <div class="lab" id="lab4">
+    <div class="lab-h"><span class="lab-no">LAB 04</span><h2>负载均衡与扩容迁移</h2></div>
+    <p class="lab-d">1000 个客户端，3 台扩到 4 台，统计每种算法「有多少客户端换了后端」。
+       一致性哈希跑 30 次不同的新节点，看迁移率的分布，而不是单次结果。</p>
+    <div class="lab-meta"><span>对应 <em>第 9 章</em></span><span>规模 <em>1000 客户端</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab4-balance/balance.py</code></pre>
+    <div class="out"><b>实测：</b>取模迁移 <b>75.4%</b>（理论 1−1/4）；一致性哈希平均 <b>18.0%</b>，
+      但 30 次里从 0.7% 到 40.4%——单次扩容的结果不可预测；<code>ip_hash</code> 迁移 81.4%
+      且倾斜 1.26；<code>hash consistent</code> 倾斜 1.62，加 100 个虚拟节点后降到 1.13。</div>
+    <div class="check"><b>验收标准</b>
+      <ul><li>取模迁移率 &gt; 70%</li>
+      <li>一致性哈希平均迁移率 15%–35%</li>
+      <li>一致性哈希迁移量不到取模的一半</li>
+      <li><code>ip_hash</code> 出现明显倾斜</li>
+      <li>虚拟节点显著改善倾斜</li></ul></div>
+  </div>
+
+  <!-- 5 -->
+  <div class="lab" id="lab5">
+    <div class="lab-h"><span class="lab-no">LAB 05</span><h2>limit_req 漏桶</h2></div>
+    <p class="lab-d">实现 Nginx 的漏桶状态机（excess 随时间按 rate 衰减），对比默认、<code>nodelay</code>、
+       <code>delay=N</code> 三种模式在突发和稳态下的行为。</p>
+    <div class="lab-meta"><span>对应 <em>第 13 章</em></span><span>参数 <em>rate=10 burst=5</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab5-limit/limit.py</code></pre>
+    <div class="out"><b>实测：</b>20 个请求同时到达，三种模式都只接受 <b>6 个</b>。
+      延迟分别是 0/100/200/300/400/500ms（排队）、全 0（nodelay）、0/0/0/300/400/500（delay=2）。
+      20r/s 持续 10 秒，放行 <b>105/200 = 52.5%</b>，三种模式完全一致。</div>
+    <div class="check"><b>验收标准</b>
+      <ul><li>三种模式接受数相同</li>
+      <li><code>nodelay</code> 平均延迟为 0</li>
+      <li>排队模式最大延迟约 500ms</li>
+      <li>稳态放行率约 50%</li></ul></div>
+  </div>
+
+  <!-- 6 -->
+  <div class="lab" id="lab6">
+    <div class="lab-h"><span class="lab-no">LAB 06</span><h2>proxy_cache：命中、击穿与陈旧</h2></div>
+    <p class="lab-d">用 Zipf 分布生成请求序列，测三件事：正常流量的命中率、热点 key 过期瞬间的回源次数、
+       上游故障时 <code>use_stale</code> 能救回多少可用性。</p>
+    <div class="lab-meta"><span>对应 <em>第 10 章</em></span><span>规模 <em>2000 请求</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab6-cache/cache.py</code></pre>
+    <div class="out"><b>实测：</b>20 个 key / 2000 请求，命中率 <b>96.5%</b>，回源仅 71 次；
+      热 key 命中 99%，冷 key 接近 0。击穿场景 200 并发：无锁回源 <b>200 次</b>，
+      开 <code>proxy_cache_lock</code> 只回源 <b>1 次</b>。上游 30% 失败时，
+      <code>use_stale</code> 把可用率从 <b>91.5%</b> 拉到 <b>99.4%</b>。</div>
+    <div class="check"><b>验收标准</b>
+      <ul><li>正常流量命中率 &gt; 80%</li>
+      <li>无锁时 200 并发全部回源</li>
+      <li>有锁时只回源 1 次</li>
+      <li><code>use_stale</code> 把 5xx 降到 20% 以下</li>
+      <li><code>use_stale</code> 可用率 &gt; 99%</li></ul></div>
+  </div>
+
+  <!-- 7 -->
+  <div class="lab" id="lab7">
+    <div class="lab-h"><span class="lab-no">LAB 07</span><h2>access.log 归因分析</h2></div>
+    <p class="lab-d">生成一份带完整字段的日志（一个慢实例、5% 慢客户端、4% 重试），
+       然后回答四个问题：慢在哪一段、哪台上游最慢、重试放大了多少、P99 被谁拉高。</p>
+    <div class="lab-meta"><span>对应 <em>第 17 章</em></span><span>规模 <em>5000 行日志</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab7-log/analyze.py</code></pre>
+    <div class="out"><b>实测：</b>5000 行全部解析。按上游分组一眼看出 <b>10.0.0.2 平均 0.362s，
+       是其他两台的 3.1 倍</b>；<b>5.2%</b> 的请求 <code>rt</code> 远大于 <code>urt</code>（慢客户端，
+       贡献了 3.2s 的 P99）；<b>3.9%</b> 的请求发生重试，平均多耗 75ms。</div>
+    <div class="check"><b>验收标准</b>
+      <ul><li>全部日志行都能解析</li>
+      <li>P99 &gt; P95 &gt; P50</li>
+      <li>能找到明显偏慢的上游实例</li>
+      <li>区分出慢客户端（<code>rt − urt</code> 大）</li>
+      <li>统计出重试占比与额外耗时</li></ul></div>
+  </div>
+
+  <!-- 8 -->
+  <div class="lab" id="lab8">
+    <div class="lab-h"><span class="lab-no">LAB 08</span><h2>reload 的优雅退出</h2></div>
+    <p class="lab-d">1000 个在途连接，模拟 reload 之后旧 worker 的排空过程。
+       对比有/无长连接、有/无 <code>worker_shutdown_timeout</code> 时的存活时间与被切断的连接数。</p>
+    <div class="lab-meta"><span>对应 <em>第 19 章</em></span><span>规模 <em>1000 连接 × 200 次</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab8-reload/reload.py</code></pre>
+    <div class="out"><b>实测：</b>没有长连接时旧 worker <b>2.2 秒</b>排空、零切断；
+      有 5% 长连接且不设 timeout，旧 worker 要活 <b>4.9 分钟</b>；
+      设 <code>timeout=30s</code> 后压到 30 秒，切断 4.5%（全是长连接）；
+      设 <code>timeout=1s</code> 切断 8.3%，其中 <b>3.5% 是普通请求</b>——它们本来只要几百毫秒。</div>
+    <div class="check"><b>验收标准</b>
+      <ul><li>无长连接时排空 &lt; 5s 且零切断</li>
+      <li>有长连接且无 timeout 时排空 &gt; 60s</li>
+      <li><code>timeout=30s</code> 只切断少数连接</li>
+      <li>timeout 过短会误杀普通请求</li></ul></div>
+  </div>
+
+  <div class="foot">
+    <b style="color:var(--ink2);font-size:13px">三个刻意的取舍</b>
+    <table>
+      <tr><th>取舍</th><th>为什么</th></tr>
+      <tr><td>不启动真实 Nginx</td>
+          <td>实验要验证的是「规则」和「顺序」，不是「进程」。用 Python 复现能打印每一步的中间状态，
+              真跑 Nginx 只能看到最终结果。</td></tr>
+      <tr><td>日志和流量都是生成的</td>
+          <td>真实日志里「哪台慢」要靠运气遇到。生成时可以精确控制变量（一个慢实例、5% 慢客户端、4% 重试），
+              结论才可归因。</td></tr>
+      <tr><td>一致性哈希跑 30 次</td>
+          <td>单次扩容的迁移率方差极大（0.7%–40.4%）。只跑一次会得出完全错误的印象——
+              这正是书上「加虚拟节点」的动机。</td></tr>
+    </table>
+    <p style="margin-top:22px">配套教材：<a href="../nginx-book/Nginx运维深度手册.html">Nginx 运维深度手册</a>
+       ｜ 返回 <a href="../index.html">知识库首页</a></p>
+  </div>
+</div>
+
+<script>
+const root = document.documentElement;
+const saved = localStorage.getItem('kb-theme');
+if (saved) root.dataset.theme = saved;
+document.getElementById('theme').onclick = () => {
+  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('kb-theme', root.dataset.theme);
+};
+</script>
+</body>
+</html>

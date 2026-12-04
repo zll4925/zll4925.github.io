@@ -1,0 +1,35 @@
+rule_files:
+  - ../good.yml
+
+evaluation_interval: 1m
+
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'http_requests_total{job="api",status="200"}'
+        values: "0+100x30"
+      - series: 'http_requests_total{job="api",status="500"}'
+        values: "0+10x30"
+
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ApiHighErrorRate
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: api
+
+  - interval: 1m
+    input_series:
+      - series: 'http_requests_total{job="api",status="200"}'
+        values: "0+100x30"
+
+    alert_rule_test:
+      # 零错误时不该报警（这也验证了 or ... * 0 的补零写法）
+      - eval_time: 10m
+        alertname: ApiHighErrorRate
+        exp_alerts: []
+      # 没有数据时也不该报（absent 语义）
+      - eval_time: 10m
+        alertname: DatabaseDown
+        exp_alerts: []

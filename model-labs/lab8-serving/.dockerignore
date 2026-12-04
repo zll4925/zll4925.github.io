@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.png
+*.jsonl
+loadtest.py
+train_and_dump.py
+README.md

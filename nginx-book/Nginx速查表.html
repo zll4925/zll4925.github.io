@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nginx 速查表 · 三页 A4</title>
+<style>
+:root{
+  --ink:#1f2429; --ink2:#4d5661; --ink3:#828b96;
+  --line:#d9d4c9; --line2:#eae6dd;
+  --accent:#0b6b5e; --accent-soft:#eaf4f1;
+  --amber:#9a5b06; --amber-soft:#fdf4e5;
+  --red:#a52118; --red-soft:#fdeeec;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:#e9e5dd; color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:9.1pt; line-height:1.68; -webkit-font-smoothing:antialiased;
+}
+
+/* ---------- 纸张 ---------- */
+.sheet{
+  width:210mm; min-height:297mm; margin:20px auto; padding:11mm 10mm 10mm;
+  background:#fff; box-shadow:0 2px 6px rgba(40,32,18,.12),0 16px 40px rgba(40,32,18,.14);
+  position:relative;
+}
+.sheet + .sheet{margin-top:14px}
+
+/* ---------- 抬头 ---------- */
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:12mm;
+  padding-bottom:2.4mm;border-bottom:1.6pt solid var(--accent);margin-bottom:3.4mm}
+.head h1{margin:0;font-size:15.5pt;letter-spacing:-.01em;font-weight:800;
+  font-family:Georgia,"Songti SC","Source Han Serif SC",serif;line-height:1.1}
+.head h1 span{color:var(--ink3);font-weight:400}
+.head .sub{font-size:7.4pt;color:var(--ink2);margin-top:1.2mm;letter-spacing:.02em}
+.head .tag{font-size:6.8pt;color:var(--accent);background:var(--accent-soft);
+  border:1px solid #cfe4df;border-radius:3px;padding:.6mm 2mm;white-space:nowrap;
+  font-weight:700;letter-spacing:.06em}
+
+/* 场景索引 */
+.idx{display:flex;flex-wrap:wrap;gap:1.2mm 2mm;margin-bottom:3.6mm;font-size:7pt}
+.idx a{display:inline-block;text-decoration:none;color:var(--ink2);
+  border:1px solid var(--line);border-radius:10px;padding:.5mm 2.2mm;background:#fcfbf8}
+.idx a b{color:var(--accent);font-weight:700;margin-left:1mm}
+.idx a:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ---------- 双列 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 7mm;align-items:start}
+.col{min-width:0}
+.col > .b:last-child{margin-bottom:0}
+
+/* ---------- 块 ---------- */
+.b{break-inside:avoid;page-break-inside:avoid;margin:0 0 4.4mm}
+.b > h2{
+  margin:0 0 1.9mm;font-size:9.6pt;font-weight:800;color:var(--ink);
+  display:flex;align-items:center;gap:1.6mm;line-height:1.3;
+}
+.b > h2 i{
+  font-style:normal;font-family:var(--mono);font-size:6.6pt;font-weight:700;
+  color:#fff;background:var(--accent);border-radius:2.5px;
+  padding:.4mm 1.2mm;letter-spacing:.03em;flex:none;
+}
+.b > h2 em{font-style:normal;font-weight:400;font-size:7pt;color:var(--ink3);margin-left:auto;flex:none}
+
+/* 表 */
+table{width:100%;border-collapse:collapse;font-size:8.1pt;line-height:1.55}
+th,td{text-align:left;padding:1mm 1.4mm;border-bottom:.5pt solid var(--line2);vertical-align:top}
+th{font-weight:700;color:var(--ink2);background:#faf8f4;border-bottom:.6pt solid var(--line);font-size:7.7pt}
+tr:last-child td{border-bottom:none}
+td code,th code{font-family:var(--mono);font-size:7.5pt;color:var(--accent);
+  background:var(--accent-soft);padding:.15mm .8mm;border-radius:2px;white-space:nowrap}
+td.k{color:var(--ink2);white-space:nowrap}
+td.r{text-align:right;font-family:var(--mono);font-size:7pt;white-space:nowrap}
+
+/* 代码 */
+pre{
+  margin:0;padding:1.6mm 2mm;background:#f7f6f2;border:.5pt solid var(--line2);
+  border-left:2pt solid var(--accent);border-radius:0 3px 3px 0;
+  font-family:var(--mono);font-size:7.4pt;line-height:1.66;white-space:pre-wrap;
+  overflow-wrap:anywhere;color:#243038;
+}
+pre .c{color:#8b939c}
+pre .k{color:#0b6b5e;font-weight:600}
+pre .v{color:#9a5b06}
+pre .s{color:#a52118}
+
+/* 要点条 */
+ul{margin:0;padding-left:3.6mm;font-size:8.1pt;line-height:1.62}
+.b li code{white-space:nowrap}
+li{margin:.5mm 0}
+li::marker{color:var(--accent)}
+b.hl{color:var(--accent)}
+.warn{color:var(--red);font-weight:600}
+.dim{color:var(--ink3)}
+
+/* 提示 */
+.tip{background:var(--amber-soft);border-left:2pt solid #d99a3d;padding:1.6mm 2.2mm;
+  font-size:7.9pt;line-height:1.55;color:#6b4a12;border-radius:0 3px 3px 0}
+.tip b{color:var(--amber)}
+.note{background:var(--accent-soft);border-left:2pt solid var(--accent);padding:1.6mm 2.2mm;
+  font-size:7.9pt;line-height:1.55;color:#1f4f48;border-radius:0 3px 3px 0}
+.note b{color:var(--accent)}
+
+/* 斜杠矩阵强调 */
+tr.hit td{background:#f2f8f6}
+tr.bad td{background:#fdf0ee}
+tr.bad td code{color:var(--red);background:var(--red-soft)}
+
+/* 两栏小表并排 */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:2.4mm}
+.pair table{font-size:7.9pt}
+
+/* 页脚 */
+.foot{margin-top:4mm;padding-top:1.8mm;border-top:.5pt solid var(--line);
+  display:flex;justify-content:space-between;font-size:6.6pt;color:var(--ink3);letter-spacing:.03em}
+
+/* ---------- 打印 ---------- */
+@page{size:A4;margin:10mm 9mm}
+@media print{
+  body{background:#fff}
+  .sheet{width:auto;min-height:0;margin:0;padding:0;box-shadow:none;page-break-after:always}
+  .sheet:last-child{page-break-after:auto}
+  .idx a:hover{border-color:var(--line)}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media screen and (max-width:840px){
+  .sheet{width:auto;padding:16px 14px;margin:10px}
+  .cols{grid-template-columns:1fr}
+}
+
+/* 返回首页（屏幕可见，打印隐藏） */
+.head .tag{display:flex;align-items:center;gap:3mm}
+.head .home{font-size:7.6pt;color:var(--accent);text-decoration:none;
+  border:0.4pt solid currentColor;border-radius:1.2mm;padding:0.5mm 1.6mm;
+  font-family:system-ui,-apple-system,"Segoe UI","PingFang SC",sans-serif;font-weight:600}
+.head .home:hover{background:var(--accent);color:#fff}
+@media print{ .head .home{display:none!important} }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <div class="head">
+    <div>
+      <h1>Nginx <span>速查表</span></h1>
+      <div class="sub">起停 · 配置 · 继承 · 匹配</div>
+    </div>
+    <div class="tag"><a class="home" href="../index.html">← 首页</a>A4 · 4 页</div>
+  </div>
+
+  <div class="idx">
+    <a href="#b01">起停与信号<b>01</b></a>
+    <a href="#b02">配置不生效<b>02</b></a>
+    <a href="#b03">继承铁律<b>03</b></a>
+    <a href="#b04">location<b>04</b></a>
+    <a href="#b05">proxy_pass<b>05</b></a>
+    <a href="#b06">转发头<b>06</b></a>
+    <a href="#b07">超时<b>07</b></a>
+    <a href="#b08">缓冲<b>08</b></a>
+    <a href="#b09">连接数<b>09</b></a>
+    <a href="#b10">限流<b>10</b></a>
+    <a href="#b11">缓存<b>11</b></a>
+    <a href="#b12">TLS<b>12</b></a>
+    <a href="#b13">变量<b>13</b></a>
+    <a href="#b14">状态码<b>14</b></a>
+    <a href="#b15">排障命令<b>15</b></a>
+    <a href="#b16">十个坑<b>16</b></a>
+  </div>
+
+  <div class="cols">
+    <div class="col">
+    <div class="b">
+      <h2><i>00</i>怎么用这张表<em>30 秒上手</em></h2>
+      <ul>
+        <li>先按页顶的<b class="hl">场景索引</b>定位编号，再翻到对应块。</li>
+        <li><span style="background:#f2f8f6;border-bottom:1px solid #cfe4df;padding:0 1mm">绿底</span>是正确写法，<span style="background:#fdf0ee;border-bottom:1px solid #f0cdc8;padding:0 1mm">红底</span>是常见错误。</li>
+        <li>路径示例统一按 <code>location /api/</code> + 请求 <code>/api/users</code> 推演，换前缀照套即可。</li>
+        <li>标 <b>实测</b> 的数字来自 <code>nginx-labs</code> 模拟器，不是估算。</li>
+      </ul>
+    </div>
+
+<div class="b" id="b01">
+      <h2><i>01</i>起停与信号<em>改完配置先 -t</em></h2>
+<pre><span class="k">nginx</span> -t                      <span class="c"># 只测语法</span>
+<span class="k">nginx</span> -T                      <span class="c"># 打印全部生效配置</span>
+<span class="k">nginx</span> -T -c /etc/nginx/x.conf <span class="c"># 测新文件，不碰运行实例</span>
+<span class="k">nginx</span> -s reload               <span class="c"># = kill -HUP $(cat pid)</span>
+<span class="k">nginx</span> -s quit                 <span class="c"># 优雅退出</span>
+<span class="k">nginx</span> -s reopen               <span class="c"># 重开日志 = kill -USR1</span>
+<span class="k">nginx</span> -v / -V                 <span class="c"># 版本 / 编译参数</span></pre>
+      <table>
+        <tr><th style="width:26%">信号</th><th>作用</th></tr>
+        <tr><td><code>HUP</code></td><td>reload：重读配置，起新 worker，旧 worker 排空后退出</td></tr>
+        <tr><td><code>USR1</code></td><td>重开日志文件（切割用，不用停服务）</td></tr>
+        <tr><td><code>USR2</code></td><td>平滑升级：起新 master + 新 pid 文件</td></tr>
+        <tr><td><code>WINCH</code></td><td>旧 master 停掉自己的 worker（升级第二步）</td></tr>
+        <tr><td><code>QUIT</code></td><td>优雅退出，等在途请求</td></tr>
+        <tr><td><code>TERM</code> / <code>INT</code></td><td>立即退出，在途请求断掉</td></tr>
+      </table>
+    </div>
+
+<div class="b" id="b02">
+      <h2><i>02</i>配置不生效<em>按这个顺序查</em></h2>
+      <table>
+        <tr><th style="width:7mm">#</th><th>查什么</th><th style="width:40%">命令</th></tr>
+        <tr><td class="k">1</td><td>实际加载的是哪份</td><td><code>nginx -T | less</code></td></tr>
+        <tr><td class="k">2</td><td>include 有没有展开</td><td><code>nginx -T | grep 你的指令</code></td></tr>
+        <tr><td class="k">3</td><td>命中了哪个 location</td><td>加 <code>add_header X-Loc "A";</code></td></tr>
+        <tr><td class="k">4</td><td>旧 worker 还在不在</td><td><code>ps aux | grep "shutting down"</code></td></tr>
+        <tr><td class="k">5</td><td>头部是否被顶掉</td><td><code>curl -I</code> 看响应头</td></tr>
+      </table>
+      <div class="note" style="margin-top:1.8mm">
+        <b>90% 出在三处</b>：<b>继承</b>（数组指令整体替换）、<b>顺序</b>（阶段与 location 匹配）、<b>斜杠</b>（root/alias、proxy_pass）。按这三条查比读文档快。
+      </div>
+    </div>
+
+
+
+    </div>
+    <div class="col">
+<div class="b" id="b03">
+      <h2><i>03</i>继承铁律<em>最容易翻车的地方</em></h2>
+      <table>
+        <tr><th style="width:30%">类型</th><th>行为</th></tr>
+        <tr><td class="k">普通指令</td><td>子块不写 → 继承父级</td></tr>
+        <tr><td class="k"><span class="warn">数组型</span></td><td>子块写<b class="hl">一条</b> → 父级<b class="hl">全部失效</b></td></tr>
+      </table>
+      <p style="margin:1.6mm 0 1mm;font-size:7.9pt">数组型包括：<code style="font-family:var(--mono);font-size:7.5pt;color:var(--accent)">proxy_set_header</code>、<code style="font-family:var(--mono);font-size:7.5pt;color:var(--accent)">add_header</code>、<code style="font-family:var(--mono);font-size:7.5pt;color:var(--accent)">error_page</code>、<code style="font-family:var(--mono);font-size:7.5pt;color:var(--accent)">proxy_hide_header</code>。</p>
+<pre><span class="c"># http 级配了 6 个安全头</span>
+<span class="k">add_header</span> X-Frame-Options SAMEORIGIN;
+<span class="k">add_header</span> X-Content-Type-Options nosniff;
+
+<span class="k">location</span> /api/ {
+    <span class="k">add_header</span> X-Api "1";   <span class="c"># ← 上面两个全没了</span>
+}</pre>
+      <div class="tip">
+        <b>解法</b>：要么在 location 里把父级那几条重写一遍，要么用 <code>include</code> 把公共头单独抽成文件，每个块都 include 一次。
+      </div>
+    </div>
+
+<div class="b" id="b04">
+      <h2><i>04</i>location 匹配<em>最长前缀只是候选</em></h2>
+<pre><span class="k">=</span>  精确，命中即停
+<span class="k">^~</span> 前缀，且是最长前缀时跳过正则
+<span class="k">~</span>  正则，区分大小写（按书写顺序）
+<span class="k">~*</span> 正则，不区分大小写
+<span class="k">/</span>  普通前缀，记住最长的，最后兜底
+<span class="k">@</span>  命名，只能内部跳转（try_files / error_page）</pre>
+      <p style="margin:1.4mm 0 1mm;font-size:7.9pt"><b>流程</b>：先找 <code style="font-family:var(--mono);font-size:7.5pt;color:var(--accent)">=</code> → 再找最长前缀，若它带 <code style="font-family:var(--mono);font-size:7.5pt;color:var(--accent)">^~</code> 直接用 → 否则按顺序试正则，命中第一个就用 → 全不中则用最长前缀。</p>
+      <table>
+        <tr><th style="width:44%">三个坑</th><th>说明</th></tr>
+        <tr><td><code>location /api</code></td><td>会匹配 <code>/apix</code>、<code>/api-v2</code>。要写 <code>/api/</code> 或 <code>= /api</code></td></tr>
+        <tr><td><code>^~</code> 非最长</td><td><code>^~ /a/</code> 遇上 <code>/a/b/</code>，后者更长，<code>^~</code> 不生效</td></tr>
+        <tr><td>正则顺序</td><td>按<b class="hl">书写顺序</b>，不按长度。<code>~ \.php$</code> 写在前面就赢</td></tr>
+      </table>
+    </div>
+
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>Nginx 速查表 · 第 1 页 / 共 4 页</span>
+    <span>配置 · 匹配</span>
+  </div>
+</div>
+
+<div class="sheet">
+
+  <div class="head">
+    <div>
+      <h1>Nginx <span>速查表</span></h1>
+      <div class="sub">转发 · 超时 · 缓冲</div>
+    </div>
+    <div class="tag">A4 · 4 页</div>
+  </div>
+
+  <div class="cols">
+    <div class="col">
+<div class="b" id="b05">
+      <h2><i>05</i>proxy_pass 斜杠<em>两头要成对</em></h2>
+<pre><span class="c">有 URI  → 替换 location 前缀</span>
+<span class="c">无 URI  → 原样透传</span></pre>
+      <table>
+        <tr><th>location</th><th>proxy_pass</th><th>/api/users →</th></tr>
+        <tr class="hit"><td><code>/api/</code></td><td><code>http://b</code></td><td><code>/api/users</code></td></tr>
+        <tr class="hit"><td><code>/api/</code></td><td><code>http://b/</code></td><td><code>/users</code></td></tr>
+        <tr class="hit"><td><code>/api/</code></td><td><code>http://b/v2/</code></td><td><code>/v2/users</code></td></tr>
+        <tr class="bad"><td><code>/api/</code></td><td><code>http://b/v2</code></td><td><code>/v2users</code></td></tr>
+        <tr class="bad"><td><code>/api</code></td><td><code>http://b/</code></td><td><code>//users</code></td></tr>
+      </table>
+      <ul style="margin-top:1.6mm">
+        <li>正则 location（<code style="font-family:var(--mono);font-size:7.5pt;color:var(--accent)">~</code> / <code style="font-family:var(--mono);font-size:7.5pt;color:var(--accent)">~*</code>）里 <b class="hl">不能带 URI</b>，否则启动报错。</li>
+        <li><code style="font-family:var(--mono);font-size:7.5pt;color:var(--accent)">rewrite</code> 改过 URI 后再走带 URI 的 proxy_pass，替换逻辑失效，结果通常是「前缀 + 完整 URI + 双斜杠」。</li>
+      </ul>
+    </div>
+
+<div class="b" id="b06">
+      <h2><i>06</i>必备转发头<em>照抄即可</em></h2>
+<pre><span class="k">proxy_set_header</span> Host              <span class="v">$host</span>;
+<span class="k">proxy_set_header</span> X-Real-IP         <span class="v">$remote_addr</span>;
+<span class="k">proxy_set_header</span> X-Forwarded-For   \
+                    <span class="v">$proxy_add_x_forwarded_for</span>;
+<span class="k">proxy_set_header</span> X-Forwarded-Proto <span class="v">$scheme</span>;
+<span class="k">proxy_set_header</span> X-Forwarded-Host  <span class="v">$host</span>;
+<span class="k">proxy_set_header</span> X-Request-ID      <span class="v">$request_id</span>;</pre>
+      <table>
+        <tr><th style="width:34%">要</th><th>加</th></tr>
+        <tr><td>长连接复用上游</td><td><code>proxy_http_version 1.1</code> + <code>proxy_set_header Connection ""</code></td></tr>
+        <tr><td>WebSocket</td><td>再加 <code>Upgrade $http_upgrade</code> 与 <code>Connection "upgrade"</code></td></tr>
+        <tr><td>保留上游 3xx 的绝对地址</td><td><code>proxy_redirect default</code>（默认）</td></tr>
+      </table>
+<pre style="margin-top:1.6mm"><span class="c"># 过 CDN / SLB 后还原真实 IP（放在 server 或 http 级）</span>
+<span class="k">set_real_ip_from</span> 10.0.0.0/8;
+<span class="k">set_real_ip_from</span> 172.16.0.0/12;
+<span class="k">real_ip_header</span>   X-Forwarded-For;
+<span class="k">real_ip_recursive</span> on;   <span class="c"># 从右往左跳过可信代理</span></pre>
+      <div class="tip"><b>注意</b>：<code>Connection ""</code> 的空串<b>不能省</b>。不写这行，Nginx 默认发 <code>Connection: close</code>，上游 keepalive 池形同虚设。</div>
+    </div>
+
+    </div>
+    <div class="col">
+<div class="b" id="b07">
+      <h2><i>07</i>超时<em>默认值大多不合理</em></h2>
+      <table>
+        <tr><th style="width:44%">指令</th><th style="width:16%">默认</th><th>建议</th></tr>
+        <tr><td><code>client_header_timeout</code></td><td class="r">60s</td><td class="r">10s</td></tr>
+        <tr><td><code>client_body_timeout</code></td><td class="r">60s</td><td class="r">10s</td></tr>
+        <tr><td><code>send_timeout</code></td><td class="r">60s</td><td class="r">10s</td></tr>
+        <tr><td><code>keepalive_timeout</code></td><td class="r">75s</td><td class="r">60s</td></tr>
+        <tr><td><code>proxy_connect_timeout</code></td><td class="r">60s</td><td class="r">3–5s</td></tr>
+        <tr><td><code>proxy_send_timeout</code></td><td class="r">60s</td><td class="r">60s</td></tr>
+        <tr><td><code>proxy_read_timeout</code></td><td class="r">60s</td><td class="r">P99 × 2–3</td></tr>
+      </table>
+      <div class="note" style="margin-top:1.8mm">
+        <b>语义陷阱</b>：<code>send_timeout</code> / <code>proxy_read_timeout</code> 是<b>两次 IO 之间的间隔</b>，不是请求总时长。上游每 50s 吐一个字节能一直续命。
+      </div>
+      <p style="margin:1.6mm 0 0;font-size:7.9pt"><b>重试</b>：<code style="font-family:var(--mono);font-size:7.5pt;color:var(--accent)">proxy_next_upstream</code> 默认只对 <code style="font-family:var(--mono);font-size:7.5pt;color:var(--accent)">error</code> / <code style="font-family:var(--mono);font-size:7.5pt;color:var(--accent)">timeout</code> 重试。想对 502 重试要显式加 <code style="font-family:var(--mono);font-size:7.5pt;color:var(--accent)">http_502</code>；非幂等请求（POST）默认<b class="hl">不重试</b>，加 <code style="font-family:var(--mono);font-size:7.5pt;color:var(--accent)">non_idempotent</code> 才会。</p>
+    </div>
+
+<div class="b" id="b08">
+      <h2><i>08</i>缓冲与体积<em>502 有一半出在这</em></h2>
+      <table>
+        <tr><th style="width:46%">指令</th><th style="width:17%">默认</th><th>管什么</th></tr>
+        <tr><td><code>client_body_buffer_size</code></td><td class="r">8k/16k</td><td>请求体缓冲，超了落盘</td></tr>
+        <tr><td><code>client_max_body_size</code></td><td class="r">1m</td><td>超了直接 <b class="hl">413</b></td></tr>
+        <tr><td><code>large_client_header_buffers</code></td><td class="r">4 8k</td><td>超了 <b class="hl">400/414</b></td></tr>
+        <tr><td><code>proxy_buffer_size</code></td><td class="r">4k/8k</td><td><b>只放响应头</b>，超了 502</td></tr>
+        <tr><td><code>proxy_buffers</code></td><td class="r">8 4k/8k</td><td>响应体缓冲，数量 × 大小</td></tr>
+        <tr><td><code>proxy_busy_buffers_size</code></td><td class="r">8k/16k</td><td>可边收边发的部分</td></tr>
+        <tr><td><code>proxy_max_temp_file_size</code></td><td class="r">1024m</td><td>落盘上限，0 表示不落盘</td></tr>
+      </table>
+      <pre style="margin-top:1.6mm"><span class="c"># 上游返回大响应头（长 Cookie / 大 JWT）</span>
+<span class="k">proxy_buffer_size</span>   16k;
+<span class="k">proxy_buffers</span>       8 16k;
+<span class="k">proxy_busy_buffers_size</span> 32k;
+<span class="c"># busy 必须 ≤ buffers 总和的一半</span></pre>
+      <div class="tip"><b>看到</b> <code>upstream sent too big header</code>，只调 <code>proxy_buffers</code> 没用——那个是响应体，要调的是 <code>proxy_buffer_size</code>。</div>
+    </div>
+
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>Nginx 速查表 · 第 2 页 / 共 4 页</span>
+    <span>转发 · 超时 · 缓冲</span>
+  </div>
+</div>
+
+<div class="sheet">
+
+  <div class="head">
+    <div>
+      <h1>Nginx <span>速查表</span></h1>
+      <div class="sub">容量 · 限流 · 缓存 · TLS</div>
+    </div>
+    <div class="tag">A4 · 4 页</div>
+  </div>
+
+  <div class="cols">
+    <div class="col">
+<div class="b" id="b09">
+      <h2><i>09</i>连接数与容量<em>一个请求占两个</em></h2>
+<pre><span class="k">worker_rlimit_nofile</span> ≥ <span class="v">worker_connections</span> × 2
+总连接数   = <span class="v">worker_processes</span> × <span class="v">worker_connections</span>
+反代并发   ≈ 总连接数 ÷ 2
+QPS        ≈ 并发 ÷ 平均响应时间</pre>
+<pre><span class="k">worker_processes</span> auto;
+<span class="k">worker_rlimit_nofile</span> 65535;
+<span class="k">events</span> {
+    <span class="k">worker_connections</span> 16384;
+    <span class="k">multi_accept</span> on;
+    <span class="k">use</span> epoll;
+}</pre>
+      <table>
+        <tr><th style="width:40%">系统侧</th><th>检查</th></tr>
+        <tr><td>systemd <code>LimitNOFILE</code></td><td><code>systemctl show nginx -p LimitNOFILE</code></td></tr>
+        <tr><td>内核 <code>fs.file-max</code></td><td><code>sysctl fs.file-max</code></td></tr>
+        <tr><td>半连接队列</td><td><code>sysctl net.core.somaxconn</code></td></tr>
+        <tr><td>listen backlog</td><td><code>listen 80 backlog=4096;</code></td></tr>
+      </table>
+      <p style="margin:1.4mm 0 0;font-size:7.9pt">报 <code style="font-family:var(--mono);font-size:7.5pt;color:var(--accent)">worker_connections are not enough</code> 是这里不够；报 <code style="font-family:var(--mono);font-size:7.5pt;color:var(--accent)">Too many open files</code> 是 <code style="font-family:var(--mono);font-size:7.5pt;color:var(--accent)">rlimit</code> 不够。两者经常一起出现，但根因不同。</p>
+    </div>
+
+<div class="b" id="b10">
+      <h2><i>10</i>限流<em>burst 是总数</em></h2>
+<pre><span class="k">limit_req_zone</span>  <span class="v">$binary_remote_addr</span> zone=api:10m rate=10r/s;
+<span class="k">limit_conn_zone</span> <span class="v">$binary_remote_addr</span> zone=conn:10m;
+<span class="k">limit_req_status</span>  429;
+<span class="k">limit_conn_status</span> 429;
+
+<span class="k">limit_req</span>  zone=api burst=20 nodelay;
+<span class="k">limit_conn</span> conn 50;
+<span class="k">limit_rate</span> 1m;              <span class="c"># 每连接限速</span>
+<span class="k">limit_rate_after</span> 10m;       <span class="c"># 前 10m 不限</span></pre>
+      <table>
+        <tr><th style="width:26%">参数</th><th>含义</th></tr>
+        <tr><td><code>rate=10r/s</code></td><td>长期平均，内部按 100ms 一格，即每格 1 个</td></tr>
+        <tr><td><code>burst=20</code></td><td><b class="hl">总数 20，不是额外 20</b>：1 个立即 + 19 个排队</td></tr>
+        <tr><td><code>nodelay</code></td><td>突发立即处理，<b>不提高通过量</b>，只消除等待</td></tr>
+        <tr><td><code>delay=N</code></td><td>前 N 个立即，之后按 rate 排队</td></tr>
+      </table>
+      <div class="tip"><b>实测</b>：突发 20 个请求，<code>burst=5</code> 时三种模式都只放行 <b>6 个</b>（1 + 5）。<code>nodelay</code> 改变的只是被接受那 6 个的响应时间，不是数量。</div>
+    </div>
+
+    </div>
+    <div class="col">
+<div class="b" id="b11">
+      <h2><i>11</i>缓存<em>命中率低先查五件事</em></h2>
+<pre><span class="k">proxy_cache_path</span> /var/cache/nginx levels=1:2
+                 keys_zone=assets:100m max_size=10g
+                 inactive=7d use_temp_path=off;
+
+<span class="k">proxy_cache</span>        assets;
+<span class="k">proxy_cache_key</span>    <span class="s">"$scheme$host$request_uri"</span>;
+<span class="k">proxy_cache_valid</span>  200 206 30d;
+<span class="k">proxy_cache_valid</span>  404 1m;
+<span class="k">proxy_cache_lock</span>   on;      <span class="c"># 防击穿</span>
+<span class="k">proxy_cache_use_stale</span> error timeout updating
+                      http_502 http_503;
+<span class="k">proxy_cache_background_update</span> on;
+<span class="k">add_header</span> X-Cache-Status <span class="v">$upstream_cache_status</span>;</pre>
+      <p style="margin:1.4mm 0 1mm;font-size:7.9pt"><b>命中率低，按顺序查</b>：</p>
+      <ul>
+        <li>响应带 <code style="font-family:var(--mono);font-size:7.5pt;color:var(--accent)">Set-Cookie</code> → 默认不缓存，加 <code style="font-family:var(--mono);font-size:7.5pt;color:var(--accent)">proxy_ignore_headers</code> <code style="font-family:var(--mono);font-size:7.5pt;color:var(--accent)">Set-Cookie</code></li>
+        <li><code style="font-family:var(--mono);font-size:7.5pt;color:var(--accent)">Cache-Control: no-cache / private</code> → 同上</li>
+        <li>请求带 Cookie → <code style="font-family:var(--mono);font-size:7.5pt;color:var(--accent)">proxy_cache_bypass $cookie_session</code> 或忽略</li>
+        <li>cache key 里塞了 <code style="font-family:var(--mono);font-size:7.5pt;color:var(--accent)">$args</code> / <code style="font-family:var(--mono);font-size:7.5pt;color:var(--accent)">$request_id</code> → 每个请求都是新 key</li>
+        <li>非 GET/HEAD → 默认不缓存</li>
+      </ul>
+      <p style="margin:1.4mm 0 0;font-size:7.9pt"><code style="font-family:var(--mono);font-size:7.5pt;color:var(--accent)">keys_zone</code> 容量：<b>1MB ≈ 8000 个 key</b>。</p>
+    </div>
+
+<div class="b" id="b12">
+      <h2><i>12</i>TLS<em>1.3 的套件改不动</em></h2>
+<pre><span class="k">ssl_protocols</span>       TLSv1.2 TLSv1.3;
+<span class="k">ssl_ciphers</span>         ECDHE-ECDSA-AES128-GCM-SHA256:
+                    ECDHE-RSA-AES128-GCM-SHA256;
+<span class="k">ssl_prefer_server_ciphers</span> off;
+<span class="k">ssl_session_cache</span>   shared:SSL:10m;
+<span class="k">ssl_session_timeout</span> 10m;
+<span class="k">ssl_session_tickets</span> on;
+<span class="k">ssl_stapling</span>        on;
+<span class="k">ssl_stapling_verify</span> on;
+<span class="k">resolver</span>            223.5.5.5 valid=300s;</pre>
+      <table>
+        <tr><th style="width:38%">要点</th><th>说明</th></tr>
+        <tr><td><code>ssl_ciphers</code></td><td><b>只影响 1.2</b>。1.3 套件固定，改它无效</td></tr>
+        <tr><td><code>ssl_session_cache</code></td><td>1MB ≈ 4000 会话，10MB ≈ 4 万</td></tr>
+        <tr><td><code>ssl_session_tickets</code></td><td>多机必须共用 <code>ssl_session_ticket_key</code>，否则换台就失效</td></tr>
+        <tr><td><code>ssl_stapling</code></td><td>必须配 <code>resolver</code>，否则一直是 <code>no response sent</code></td></tr>
+      </table>
+      <p style="margin:1.4mm 0 0;font-size:7.9pt"><b>验证</b>：<code style="font-family:var(--mono);font-size:7.5pt;color:var(--accent)">openssl s_client -connect h:443 -servername h -status 2&gt;&amp;1 | grep -A1 "OCSP Response"</code></p>
+    </div>
+
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>Nginx 速查表 · 第 3 页 / 共 4 页</span>
+    <span>容量 · 流量 · 安全</span>
+  </div>
+</div>
+
+<div class="sheet">
+
+  <div class="head">
+    <div>
+      <h1>Nginx <span>速查表</span></h1>
+      <div class="sub">变量 · 状态码 · 排障</div>
+    </div>
+    <div class="tag">A4 · 4 页</div>
+  </div>
+
+  <div class="cols">
+    <div class="col">
+<div class="b" id="b13">
+      <h2><i>13</i>常用变量<em>日志与规则都靠它</em></h2>
+      <table>
+        <tr><th style="width:36%">变量</th><th>含义</th></tr>
+        <tr><td><code>$host</code></td><td>请求行 / Host 头的主机名，无端口，有兜底</td></tr>
+        <tr><td><code>$http_host</code></td><td>原始 Host 头，含端口，可能为空</td></tr>
+        <tr><td><code>$proxy_host</code></td><td>proxy_pass 里的主机名（默认 Host 值）</td></tr>
+        <tr><td><code>$request_uri</code></td><td>原始 URI，含参数，<b>未解码</b></td></tr>
+        <tr><td><code>$uri</code></td><td>rewrite 后、规范化、不含参数</td></tr>
+        <tr><td><code>$args</code></td><td>查询串（不含 <code>?</code>）</td></tr>
+        <tr><td><code>$request_time</code></td><td>总耗时，秒，毫秒精度</td></tr>
+        <tr><td><code>$upstream_response_time</code></td><td>上游耗时，重试时是<b>逗号分隔多个值</b></td></tr>
+        <tr><td><code>$upstream_addr</code></td><td>上游地址，重试时多个</td></tr>
+        <tr><td><code>$upstream_cache_status</code></td><td>HIT / MISS / EXPIRED / STALE / UPDATING / BYPASS</td></tr>
+        <tr><td><code>$request_id</code></td><td>32 位十六进制，链路追踪用</td></tr>
+        <tr><td><code>$remote_addr</code></td><td>TCP 对端 IP（过 CDN 时是 CDN 的）</td></tr>
+        <tr><td><code>$binary_remote_addr</code></td><td>4 字节压缩形式，限流用（省内存）</td></tr>
+        <tr><td><code>$scheme</code></td><td>http / https</td></tr>
+      </table>
+      <div class="tip"><b>日志里 urt 出现 <code>1.2, 0.3</code></b> 说明重试过一次，第一个上游 1.2s 失败，第二个 0.3s 成功。总耗时看 <code>$request_time</code>，别把 urt 相加。</div>
+    </div>
+
+<div class="b" id="b14">
+      <h2><i>14</i>状态码归因<em>先看谁返回的</em></h2>
+      <table>
+        <tr><th style="width:12%">码</th><th style="width:18%">谁产生</th><th>第一查</th></tr>
+        <tr><td><b>400</b></td><td>Nginx</td><td><code>large_client_header_buffers</code> 太小</td></tr>
+        <tr><td><b>413</b></td><td>Nginx</td><td><code>client_max_body_size</code></td></tr>
+        <tr><td><b>414</b></td><td>Nginx</td><td>URI 太长，改 POST</td></tr>
+        <tr><td><b>499</b></td><td>Nginx</td><td>客户端先断，通常上游太慢</td></tr>
+        <tr><td><b>502</b></td><td>Nginx</td><td>error.log 三种：refused / prematurely closed / too big header</td></tr>
+        <tr><td><b>503</b></td><td>Nginx</td><td><code>limit_req</code> 触发，或 upstream 全被标记 down</td></tr>
+        <tr><td><b>504</b></td><td>Nginx</td><td><code>proxy_read_timeout</code>，上游没在期限内返回</td></tr>
+      </table>
+      <pre style="margin-top:1.6mm"><span class="c"># 502 的三种 error.log 长相</span>
+connect() failed (111: Connection refused)   <span class="c"># 上游没起</span>
+upstream prematurely closed connection       <span class="c"># 上游崩了</span>
+upstream sent too big header                 <span class="c"># 缓冲太小</span>
+upstream timed out (110: ...)                <span class="c"># → 504</span></pre>
+      <div class="note"><b>分辨</b>：502 是 Nginx <b>连上了但上游不配合</b>；504 是 Nginx <b>等超时了</b>；499 是<b>客户端不等了</b>。三个都看 error.log 的那一行，别猜。</div>
+    </div>
+
+    </div>
+    <div class="col">
+<div class="b" id="b15">
+      <h2><i>15</i>排障命令<em>直接抄</em></h2>
+<pre><span class="c"># 状态码分布</span>
+awk <span class="s">'{print $9}'</span> access.log \
+  | sort | uniq -c | sort -rn | head
+
+<span class="c"># 错误类型聚合</span>
+grep -oE <span class="s">'\[(error|crit|alert)\] .*'</span> error.log \
+  | sort | uniq -c | sort -rn | head
+
+<span class="c"># 最慢的 20 个（日志里带 rt=）</span>
+grep -oE <span class="s">'rt=[0-9.]+'</span> access.log | cut -d= -f2 \
+  | sort -rn | head -20
+
+<span class="c"># 实际生效配置 vs 新配置</span>
+diff &lt;(nginx -T) &lt;(nginx -T -c new.conf)
+
+<span class="c"># 连接状态（需 stub_status）</span>
+curl -s http://127.0.0.1/basic_status
+
+<span class="c"># 监听队列有没有堆</span>
+ss -lnt | grep <span class="s">':80'</span>   <span class="c"># Recv-Q 大 = backlog 不够</span>
+
+<span class="c"># 绕过 DNS 直连某个上游</span>
+curl -H <span class="s">"Host: a.com"</span> http://10.0.0.1:8080/ -v
+
+<span class="c"># 抓上游流量</span>
+tcpdump -i any -nn -A <span class="s">'host 10.0.0.1'</span> -c 100</pre>
+    </div>
+
+<div class="b" id="b16">
+      <h2><i>16</i>十个最常见的坑<em>按踩坑频率排</em></h2>
+      <table>
+        <tr><th style="width:8%">#</th><th>现象 → 原因</th></tr>
+        <tr><td class="k">1</td><td><code>/api</code> 匹配到 <code>/apix</code> → 前缀没写尾斜杠</td></tr>
+        <tr><td class="k">2</td><td>路径多一层或少一层 → <code>proxy_pass</code> 斜杠不成对</td></tr>
+        <tr><td class="k">3</td><td>安全头突然消失 → location 里 <code>add_header</code> 顶掉了父级</td></tr>
+        <tr><td class="k">4</td><td><code>alias</code> 找错目录 → <code>location /img/</code> 配 <code>alias /data/img</code>，实际找 <code>/data/imgxxx</code></td></tr>
+        <tr><td class="k">5</td><td>静态 404 → <code>root</code> 会拼 location，<code>alias</code> 不会</td></tr>
+        <tr><td class="k">6</td><td>上游 keepalive 无效 → 缺 <code>proxy_http_version 1.1</code> + <code>Connection ""</code></td></tr>
+        <tr><td class="k">7</td><td><code>if</code> 里写 <code>proxy_pass</code> → if is evil，行为不可预期</td></tr>
+        <tr><td class="k">8</td><td>限流放行数比预期少 → <code>burst</code> 是总数不是额外</td></tr>
+        <tr><td class="k">9</td><td>超时设了没用 → <code>read_timeout</code> 是 IO 间隔不是总时长</td></tr>
+        <tr><td class="k">10</td><td>reload 后配置没变 → 旧 worker 还在排空，<code>ps</code> 看 <code>shutting down</code></td></tr>
+      </table>
+      <div class="tip" style="margin-top:1.8mm">
+        <b>一条通则</b>：Nginx 的配置问题，先问三句——<b>继承了吗</b>、<b>顺序对吗</b>、<b>斜杠成对吗</b>。这三句能解决绝大多数「明明改了却不生效」。
+      </div>
+    </div>
+
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>Nginx 速查表 · 第 4 页 / 共 4 页</span>
+    <span>变量 · 诊断</span>
+  </div>
+</div>
+
+</body>
+</html>

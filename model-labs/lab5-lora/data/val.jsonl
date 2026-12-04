@@ -1,0 +1,2 @@
+{"instruction": "Docker 镜像为什么这么大？怎么瘦身？", "input": "", "output": "先 docker history <image> 看每层大小。常见原因：基础镜像用了完整版、没有多阶段构建导致编译工具链留在镜像里、apt 缓存没清理、把 .git 和测试数据打进去了。做法：多阶段构建、用 slim/alpine 基础镜像、合并 RUN 并清理缓存、写 .dockerignore。"}
+{"instruction": "如何判断一个服务是真的挂了还是只是慢？", "input": "", "output": "先看端口：ss -lntp 有监听说明进程还在。再测本地回环：curl -m 2 localhost:port/health，能通说明是网络或上游问题。再看线程/连接数：如果是连接池打满，进程活着但接不了新请求。最后看日志有没有 GC 或锁等待。分层排除比反复重启有效。"}

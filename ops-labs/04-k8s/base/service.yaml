@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: demo-api
+  namespace: demo
+  labels:
+    app.kubernetes.io/name: demo-api
+spec:
+  type: ClusterIP              # 默认类型，只集群内可达；对外用 Ingress
+  selector:
+    app.kubernetes.io/name: demo-api
+  ports:
+    - name: http
+      port: 80                 # Service 的端口
+      targetPort: http         # 容器端口，这里用名字，改端口不用改 Service
+      protocol: TCP
+---
+# Headless Service：给 StatefulSet 或需要直连 Pod 的场景用
+# 这里演示一下，实际不用可以删
+apiVersion: v1
+kind: Service
+metadata:
+  name: demo-api-headless
+  namespace: demo
+spec:
+  clusterIP: None
+  selector:
+    app.kubernetes.io/name: demo-api
+  ports:
+    - port: 8000
+      targetPort: http

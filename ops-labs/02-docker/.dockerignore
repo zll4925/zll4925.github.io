@@ -1,0 +1,19 @@
+# 构建上下文里不需要的东西，别传给 docker
+# 不加这个文件，`COPY . /app` 会把 .git、node_modules、日志全塞进镜像
+.git
+.gitignore
+*.md
+!README.md
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.env.*
+*.log
+logs/
+.DS_Store
+.idea/
+.vscode/
+tests/
+docs/

@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Docker Labs · 8 个可运行的容器实验</title>
+<style>
+:root{
+  --paper:#fbfaf8;--card:#fff;--ink:#171717;--ink2:#4a4a4a;--ink3:#8a8580;
+  --line:#e7e2d9;--line2:#f0ece4;--accent:#0b6b5e;--accent-soft:#e6f2ef;
+  --ok:#1a7f37;--warn:#a06000;--shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.04);
+}
+[data-theme="dark"]{
+  --paper:#141414;--card:#1c1c1c;--ink:#ececec;--ink2:#b4b4b4;--ink3:#7d7d7d;
+  --line:#2b3038;--line2:#242830;--accent:#4ecdc0;--accent-soft:#183330;
+  --ok:#4ec97a;--warn:#e0a54a;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.75;
+  font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--accent);text-decoration:none}
+code{font-family:"SF Mono",Menlo,Consolas,monospace;background:var(--line2);
+  padding:1px 6px;border-radius:4px;font-size:.87em;color:var(--accent)}
+pre{background:#1f2328;color:#e6edf3;padding:14px 18px;border-radius:10px;overflow:auto;
+  font-size:12.8px;line-height:1.7;margin:10px 0 0}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+pre .cm{color:#7d8b99}
+
+.bar{position:sticky;top:0;z-index:50;height:56px;display:flex;align-items:center;gap:18px;
+  padding:0 28px;background:color-mix(in srgb,var(--paper) 86%,transparent);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:15px;display:flex;align-items:center;gap:9px}
+.brand i{width:9px;height:9px;border-radius:2px;background:var(--accent)}
+.brand span{color:var(--ink3);font-weight:400;font-size:13px}
+.bar .navr{margin-left:auto;display:flex;align-items:center;gap:16px}
+.bar .back{font-size:13.5px;color:var(--ink2)}
+.bar .back:hover{color:var(--accent)}
+.tbtn{border:1px solid var(--line);background:var(--card);color:var(--ink2);width:34px;height:34px;
+  border-radius:8px;cursor:pointer;font-size:15px;display:grid;place-items:center}
+.tbtn:hover{border-color:var(--accent);color:var(--accent)}
+
+.wrap{max-width:960px;margin:0 auto;padding:0 28px}
+.hero{padding:64px 0 36px;border-bottom:1px solid var(--line)}
+.kicker{font-size:12px;letter-spacing:.22em;color:var(--accent);font-weight:700;margin-bottom:14px}
+h1{font-family:Georgia,"Songti SC",serif;font-size:clamp(32px,5vw,46px);margin:0 0 16px;
+  letter-spacing:.01em;line-height:1.2;font-weight:800}
+.hero p{font-size:16px;color:var(--ink2);max-width:700px;margin:0 0 26px}
+.setup{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;
+  box-shadow:var(--shadow)}
+.setup b{font-size:13px;letter-spacing:.04em;color:var(--accent)}
+.setup .req{display:flex;gap:26px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin-top:10px}
+.setup .req span b{color:var(--ink);font-weight:600;letter-spacing:0}
+
+.lab{padding:44px 0;border-bottom:1px solid var(--line);scroll-margin-top:74px}
+.lab-h{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+.lab-no{font-family:Georgia,serif;font-size:13px;color:var(--accent);font-weight:700;letter-spacing:.1em}
+.lab-h h2{font-size:21px;margin:0;letter-spacing:-.01em}
+.lab-d{font-size:14px;color:var(--ink2);margin:0 0 14px;max-width:760px}
+.lab-meta{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--ink3);margin-bottom:14px}
+.lab-meta em{font-style:normal;color:var(--accent);font-weight:600}
+.check{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--ok);
+  border-radius:8px;padding:12px 16px;font-size:13.2px;color:var(--ink2);margin-top:14px}
+.check b{color:var(--ok);font-size:12px;letter-spacing:.06em;display:block;margin-bottom:4px}
+.check ul{margin:4px 0 0;padding-left:18px}
+.check li{margin:2px 0}
+.out{background:var(--accent-soft);border-radius:8px;padding:10px 14px;font-size:13px;
+  color:var(--ink2);margin-top:12px}
+.out b{color:var(--accent)}
+
+.foot{padding:40px 0 70px;font-size:13px;color:var(--ink3)}
+.foot table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12.8px}
+.foot th,.foot td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+.foot th{color:var(--ink2);font-weight:600;font-size:12px;letter-spacing:.04em}
+@media(max-width:640px){.wrap{padding:0 18px}.hero{padding:40px 0 26px}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="brand"><i></i>Docker Labs<span>· 8 个实验</span></div>
+  <div class="navr"><a class="back" href="../ops-portal/index.html">全文检索</a><a class="back" href="../index.html">← 首页</a></div>
+  <button class="tbtn" id="theme" title="切换主题">◐</button>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="kicker">LAYER · CACHE · COPY-UP · CGROUP · NET · DNS · SIZE · EXIT</div>
+    <h1>不装 Docker，<br>也能把容器的账算清楚</h1>
+    <p>八个实验全部用 Python 标准库实现：自己按层叠镜像看 whiteout 为什么删不掉文件、
+       自己算缓存键的失效链、自己模拟 copy-up 搬一个 10GB 文件要多久、自己把 cgroup 的配额换算成延迟、
+       自己数 iptables 规则怎么拖慢建连、自己跑一遍 ndots 的查询放大。
+       目的是把「为什么容器会这样」跑成可以看见的数字，而不是记住一句结论。</p>
+    <div class="setup">
+      <b>环境要求</b>
+      <div class="req">
+        <span><b>Python</b> ≥ 3.8</span>
+        <span><b>依赖</b> 零第三方库</span>
+        <span><b>总耗时</b> 约 2.6 秒</span>
+        <span><b>不需要</b> Docker / root / 网络</span>
+      </div>
+      <pre><code><span class="cm"># 一次跑完八个实验</span>
+python run_all.py
+
+<span class="cm"># 先看这台机器能跑哪几个</span>
+python 00-setup/check-env.py</code></pre>
+    </div>
+  </div>
+
+  <!-- 1 -->
+  <div class="lab" id="lab1">
+    <div class="lab-h"><span class="lab-no">LAB 01</span><h2>镜像分层与 whiteout</h2></div>
+    <p class="lab-d">三份逻辑等价的 Dockerfile，一份 414MB、一份 384MB、一份 55MB。
+       差别只有一个：删除发生在「跨层」还是「同层」。模型记录每一层「谁写的」「删了谁」，
+       所以能精确算出 whiteout 标记的那 4KB。</p>
+    <div class="lab-meta"><span>对应 <em>第 2、6 章</em></span><span>对比 <em>3 种写法</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab1-layers/layers.py</code></pre>
+    <div class="out"><b>实测：</b>三条 RUN 的 <b>414MB</b>、一条 RUN 的 <b>384MB</b>、多阶段的 <b>55MB</b>。
+      A 比 B 多的正好是 <b>30MB 索引 + 一个 4KB whiteout</b>——数据一个字节都没少，
+      只是被「盖住」了。多阶段不是删掉，是根本不带进来。</div>
+    <div class="check"><b>验收标准</b>
+      <ul><li>A 的第三层只有 whiteout，体积不减</li>
+      <li>A 比 B 多 30MB 索引 + 一个 whiteout 标记</li>
+      <li>C 比 A 小 80% 以上</li>
+      <li>128 层是旧内核的 lowerdir 上限</li></ul></div>
+  </div>
+
+  <!-- 2 -->
+  <div class="lab" id="lab2">
+    <div class="lab-h"><span class="lab-no">LAB 02</span><h2>构建缓存与失效链</h2></div>
+    <p class="lab-d">缓存键 = 父层键 + 指令 + 输入哈希。因为键里含父层，所以「父层变了子层必然失效」。
+       三种 Dockerfile 写法 × 三种改动场景，把「顺序」这件事变成秒数。</p>
+    <div class="lab-meta"><span>对应 <em>第 5 章</em></span><span>场景 <em>3 种改动</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab2-cache/cache.py</code></pre>
+    <div class="out"><b>实测：</b>改一行代码，单段写法 <b>102.3 秒</b>（全量重装依赖），
+      两段写法 <b>12.3 秒</b>——<b>8.3 倍</b>。但改 <code>package.json</code> 时两段写法毫无优势（102.4 秒），
+      要靠 <code>--mount=type=cache</code> 才压到 <b>15.4 秒</b>。</div>
+    <div class="check"><b>验收标准</b>
+      <ul><li>改代码时 A 要重装依赖（&gt; 100s）</li>
+      <li>改代码时 B 跳过依赖安装（&lt; 15s）</li>
+      <li>B 比 A 快 7 倍以上</li>
+      <li>cache mount 让改依赖从 90s 降到 3s</li></ul></div>
+  </div>
+
+  <!-- 3 -->
+  <div class="lab" id="lab3">
+    <div class="lab-h"><span class="lab-no">LAB 03</span><h2>写时复制的代价</h2></div>
+    <p class="lab-d">在容器里改一个大文件的一个字节，内核会把<b>整个文件</b>复制到可写层。
+       代价只发生一次，但一次可能就是 20 秒，而且 page cache 会翻倍。</p>
+    <div class="lab-meta"><span>对应 <em>第 8 章</em></span><span>文件 <em>1MB – 10GB</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab3-overlay/overlay.py</code></pre>
+    <div class="out"><b>实测：</b>10GB 数据库文件的一次 copy-up 是 <b>10.0GB 增量、20.5 秒</b>，
+      page cache 峰值 20GB。同样的修改走 volume，增量永远是 <b>4.0KB</b>，耗时 0.01ms——
+      和文件多大完全无关。</div>
+    <div class="check"><b>验收标准</b>
+      <ul><li>10GB 文件的 copy-up 超过 10 秒</li>
+      <li>volume 的写入量与文件大小无关</li>
+      <li>改 1000 次也不会复制 1000 次</li>
+      <li>10GB 文件 copy-up 后内存压力可达 20GB</li>
+      <li>30 天不轮转的日志会到 20GB 量级</li></ul></div>
+  </div>
+
+  <!-- 4 -->
+  <div class="lab" id="lab4">
+    <div class="lab-h"><span class="lab-no">LAB 04</span><h2>cgroups 的两本账</h2></div>
+    <p class="lab-d">CPU 配额是「每 100ms 最多用 N ms」，需求超过配额就跨周期，延迟出现毛刺。
+       内存 limit 限的是 <code>anon + file + kernel</code> 的总和，但只有 <code>anon</code> 不可回收。
+       两个模型合起来，能解释「CPU 用不满但慢」和「内存没用满却 OOM」。</p>
+    <div class="lab-meta"><span>对应 <em>第 15、16 章</em></span><span>模拟 <em>2000 个周期</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab4-cgroup/cgroup.py</code></pre>
+    <div class="out"><b>实测：</b>需要 150ms CPU 的请求，在 0.5 核配额下墙钟变成 <b>250ms</b>；
+      50 QPS × 10ms 的负载配 0.4 核，<b>55.8%</b> 的周期被限流。
+      内存侧：limit 512MB、anon 600MB 必然 OOM；anon 300MB + file 400MB 只是回收。</div>
+    <div class="check"><b>验收标准</b>
+      <ul><li>需求 150ms、配额 1 核时无惩罚</li>
+      <li>需求 150ms、配额 0.5 核时涨到 250ms</li>
+      <li>需求超过可用时限流显著（&gt; 30%）</li>
+      <li>需求远低于可用时几乎不限流（&lt; 5%）</li>
+      <li>anon 超过 limit 必然 OOM</li>
+      <li>file 很大但 anon 小，只回收不 OOM</li>
+      <li>同样用 900MB，limit 1024 时安全</li>
+      <li>anon 逼近 limit 时一次小分配就能 OOM</li>
+      <li>同样 current，file 占比高就是安全的</li></ul></div>
+  </div>
+
+  <!-- 5 -->
+  <div class="lab" id="lab5">
+    <div class="lab-h"><span class="lab-no">LAB 05</span><h2>端口映射与 iptables</h2></div>
+    <p class="lab-d">每一条 <code>-p</code> 约产生 2 条规则，内核<b>从上往下线性遍历</b>。
+       规则越多，平均比较次数越多，新建连接的延迟越高。ipvs 用哈希表，规则数不影响延迟。</p>
+    <div class="lab-meta"><span>对应 <em>第 12 章</em></span><span>规则 <em>10 – 20000 条</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab5-net/net.py</code></pre>
+    <div class="out"><b>实测：</b>100 条规则时新建连接 <b>0.12ms</b>，20000 条时 <b>7.28ms</b>——<b>60 倍</b>。
+      500 个容器 × 2 端口就是 2000 条规则、0.80ms。换成 ipvs 后恒定 <b>0.15ms</b>。
+      限制访问要写 <code>DOCKER-USER</code>，它在链首。</div>
+    <div class="check"><b>验收标准</b>
+      <ul><li>100 条规则时约 0.12ms</li>
+      <li>20000 条规则时超过 5ms</li>
+      <li>规则数翻 20 倍，延迟涨 15 倍以上</li>
+      <li>500 个容器 × 2 端口 ≈ 2000 条规则</li>
+      <li>平均比较条数约为规则数的一半</li>
+      <li>ipvs 的延迟与规则数无关</li>
+      <li>DOCKER-USER 在 DOCKER 链之前</li></ul></div>
+  </div>
+
+  <!-- 6 -->
+  <div class="lab" id="lab6">
+    <div class="lab-h"><span class="lab-no">LAB 06</span><h2>ndots 与 DNS 放大</h2></div>
+    <p class="lab-d">域名点数小于 <code>ndots</code> 时，解析器先拼 search 后缀逐个尝试，全失败才查原名。
+       每个候选名还要查 A 和 AAAA。所以一个外部域名在 K8s 里可能要查 8 次，其中 6 次注定失败。</p>
+    <div class="lab-meta"><span>对应 <em>第 13 章</em></span><span>上游 <em>5 – 400ms</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab6-dns/dns.py</code></pre>
+    <div class="out"><b>实测：</b><code>api.partner.com</code> 查 <b>8 次 / 160ms</b>，
+      写成 FQDN（末尾加点）只要 <b>2 次 / 40ms</b>。上游 400ms 时差距变成 <b>3.2 秒 vs 0.8 秒</b>。
+      最意外的一格：<code>db.default.svc.cluster.local</code> 只有 4 个点，照样被放大到 8 次。</div>
+    <div class="check"><b>验收标准</b>
+      <ul><li>外部域名默认写法要查 8 次</li>
+      <li>加末尾的点只需 2 次</li>
+      <li>省下 6 次查询、120ms</li>
+      <li>上游 400ms 时超过 3 秒</li>
+      <li>完整集群域名仍会触发 search 展开</li>
+      <li>集群内短名第一个候选就命中</li></ul></div>
+  </div>
+
+  <!-- 7 -->
+  <div class="lab" id="lab7">
+    <div class="lab-h"><span class="lab-no">LAB 07</span><h2>镜像瘦身的四个杠杆</h2></div>
+    <p class="lab-d">一个 1GB 的 Spring Boot 镜像，四步降到 149MB。
+       重点是每一步省多少、改什么、有什么风险——顺序反了，投入产出比差十倍。</p>
+    <div class="lab-meta"><span>对应 <em>第 6 章</em></span><span>起点 <em>1013MB</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab7-size/size.py</code></pre>
+    <div class="out"><b>实测：</b>换基础镜像 <b>-368MB</b>（36%）、多阶段 <b>-230MB</b>（23%）、
+      精简依赖 <b>-51MB</b>（5%）、jlink <b>-215MB</b>（21%）。最终 <b>149MB</b>，是起点的 15%。
+      推送耗时（50Mbps）从 <b>170 秒降到 25 秒</b>。</div>
+    <div class="check"><b>验收标准</b>
+      <ul><li>基础镜像占 60% 以上</li>
+      <li>换基础镜像是收益最大的一步</li>
+      <li>多阶段的收益大于 no-recommends</li>
+      <li>最终小于起点的 20%</li>
+      <li>推送耗时降低 80% 以上</li>
+      <li>Go 能压到 20MB 以内</li></ul></div>
+  </div>
+
+  <!-- 8 -->
+  <div class="lab" id="lab8">
+    <div class="lab-h"><span class="lab-no">LAB 08</span><h2>退出码诊断引擎</h2></div>
+    <p class="lab-d">十一个容器状态，每个给一组 <code>docker inspect</code> 能看到的状态加日志片段，
+       让引擎给出诊断。重点在 137——它有两个完全不同的来源，唯一的判据是 <code>State.OOMKilled</code>。</p>
+    <div class="lab-meta"><span>对应 <em>第 24 章</em></span><span>用例 <em>11 个</em></span><span>依赖 <em>无</em></span></div>
+    <pre><code>python lab8-exitcode/exitcode.py</code></pre>
+    <div class="out"><b>实测：</b>覆盖 <b>8 个关键退出码</b>。<code>mem-hog</code> 和 <code>slow-stop</code>
+      退出码都是 <b>137</b>，但一个是内存超限、一个是 stop 超时，诊断、第一步、修复方法全不同。
+      <code>126</code> 和 <code>127</code> 的差别在「文件在不在」。</div>
+    <div class="check"><b>验收标准</b>
+      <ul><li>137 + OOMKilled=true 判为内存不足</li>
+      <li>137 + OOMKilled=false 判为 stop 超时</li>
+      <li>126 和 127 给出不同诊断</li>
+      <li>重启次数多时诊断指向依赖未就绪</li>
+      <li>八个关键退出码全部有用例</li></ul></div>
+  </div>
+
+  <div class="foot">
+    <b style="color:var(--ink2)">实验清单</b>
+    <table>
+      <thead><tr><th>实验</th><th>目录</th><th>对应章节</th><th>断言</th></tr></thead>
+      <tbody>
+        <tr><td>镜像分层与 whiteout</td><td><code>lab1-layers/</code></td><td>第 2、6 章</td><td>4</td></tr>
+        <tr><td>构建缓存与失效链</td><td><code>lab2-cache/</code></td><td>第 5 章</td><td>4</td></tr>
+        <tr><td>写时复制的代价</td><td><code>lab3-overlay/</code></td><td>第 8 章</td><td>5</td></tr>
+        <tr><td>cgroups 的两本账</td><td><code>lab4-cgroup/</code></td><td>第 15、16 章</td><td>9</td></tr>
+        <tr><td>端口映射与 iptables</td><td><code>lab5-net/</code></td><td>第 12 章</td><td>7</td></tr>
+        <tr><td>ndots 与 DNS 放大</td><td><code>lab6-dns/</code></td><td>第 13 章</td><td>6</td></tr>
+        <tr><td>镜像瘦身四个杠杆</td><td><code>lab7-size/</code></td><td>第 6 章</td><td>6</td></tr>
+        <tr><td>退出码诊断</td><td><code>lab8-exitcode/</code></td><td>第 24 章</td><td>5</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:18px">全部断言合计 <b style="color:var(--ink2)">46 条</b>，跑完约 <b style="color:var(--ink2)">2.6 秒</b>。
+      模拟器用来建立直觉，真实环境的量级还要自己量一遍。</p>
+    <p><a href="../docker-book/Docker与容器技术深度手册.html">← 回到《Docker 与容器技术深度手册》</a>
+       　·　<a href="../index.html">← 首页</a></p>
+  </div>
+</div>
+
+<script>
+(function(){
+  var d=document.documentElement, b=document.getElementById('theme');
+  var saved=localStorage.getItem('theme');
+  if(saved) d.dataset.theme=saved;
+  b.onclick=function(){
+    d.dataset.theme = d.dataset.theme==='dark' ? 'light' : 'dark';
+    localStorage.setItem('theme', d.dataset.theme);
+  };
+})();
+</script>
+</body>
+</html>

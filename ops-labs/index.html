@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ops Labs · 8 个可运行实验</title>
+<style>
+:root{
+  --paper:#fbfaf8;--card:#fff;--ink:#171717;--ink2:#4a4a4a;--ink3:#8a8580;
+  --line:#e8e4dd;--line2:#f2efea;--accent:#c0392b;--accent-soft:#fdf0ee;
+  --ok:#1a7f37;--warn:#a06000;--shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.04);
+}
+[data-theme="dark"]{
+  --paper:#141414;--card:#1c1c1c;--ink:#ececec;--ink2:#b4b4b4;--ink3:#7d7d7d;
+  --line:#2c2c2c;--line2:#232323;--accent:#e05a4a;--accent-soft:#2a1a18;
+  --ok:#4ec97a;--warn:#e0a54a;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.75;
+  font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--accent);text-decoration:none}
+code{font-family:"SF Mono",Menlo,Consolas,monospace;background:var(--line2);
+  padding:1px 6px;border-radius:4px;font-size:.87em;color:var(--accent)}
+pre{background:#1f2328;color:#e6edf3;padding:14px 18px;border-radius:10px;overflow:auto;
+  font-size:12.8px;line-height:1.7;margin:10px 0 0}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+
+.bar{position:sticky;top:0;z-index:50;height:56px;display:flex;align-items:center;gap:18px;
+  padding:0 28px;background:color-mix(in srgb,var(--paper) 86%,transparent);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:15px;display:flex;align-items:center;gap:9px}
+.brand i{width:9px;height:9px;border-radius:2px;background:var(--accent)}
+.brand span{color:var(--ink3);font-weight:400;font-size:13px}
+.bar .navr{margin-left:auto;display:flex;align-items:center;gap:16px}
+.bar .back{font-size:13.5px;color:var(--ink2)}
+.bar .back:hover{color:var(--accent)}
+.tbtn{border:1px solid var(--line);background:var(--card);color:var(--ink2);width:34px;height:34px;
+  border-radius:8px;cursor:pointer;font-size:15px;display:grid;place-items:center}
+.tbtn:hover{border-color:var(--accent);color:var(--accent)}
+
+.wrap{max-width:960px;margin:0 auto;padding:0 28px}
+.hero{padding:64px 0 36px;border-bottom:1px solid var(--line)}
+.kicker{font-size:12px;letter-spacing:.22em;color:var(--accent);font-weight:700;margin-bottom:14px}
+h1{font-family:Georgia,"Songti SC",serif;font-size:clamp(32px,5vw,46px);margin:0 0 16px;
+  letter-spacing:.01em;line-height:1.2;font-weight:800}
+.hero p{font-size:16px;color:var(--ink2);max-width:640px;margin:0 0 26px}
+.setup{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;
+  box-shadow:var(--shadow)}
+.setup b{font-size:13px;letter-spacing:.04em;color:var(--accent)}
+.setup .req{display:flex;gap:26px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin-top:10px}
+.setup .req span b{color:var(--ink);font-weight:600;letter-spacing:0}
+
+.lab{padding:44px 0;border-bottom:1px solid var(--line)}
+.lab-h{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+.lab-no{font-family:Georgia,serif;font-size:13px;color:var(--accent);font-weight:700;letter-spacing:.1em}
+.lab-h h2{font-size:21px;margin:0;letter-spacing:-.01em}
+.lab-d{font-size:14px;color:var(--ink2);margin:0 0 16px;max-width:720px}
+.lab-meta{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--ink3);margin-bottom:16px}
+.lab-meta em{font-style:normal;color:var(--accent);font-weight:600}
+.check{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--ok);
+  border-radius:0 8px 8px 0;padding:14px 18px;font-size:13.5px;color:var(--ink2)}
+.check b{color:var(--ok);font-size:12px;letter-spacing:.06em;display:block;margin-bottom:6px}
+.check ul{margin:0;padding-left:18px}
+.check li{margin:2px 0}
+.danger{border-left-color:var(--warn)}
+.danger b{color:var(--warn)}
+
+footer{padding:48px 0 64px;font-size:13px;color:var(--ink3);line-height:2}
+footer h3{font-size:14px;color:var(--ink);margin:0 0 10px;letter-spacing:.02em}
+.tree{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12.5px;line-height:1.85;
+  color:var(--ink2);white-space:pre;overflow:auto;background:var(--card);
+  border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+@media (max-width:700px){.wrap{padding:0 18px}.bar{padding:0 18px}.brand span{display:none}}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="brand"><i></i>Ops Labs<span>· 配套实验仓库</span></div>
+  <div class="navr"><a class="back" href="../ops-portal/index.html">全文检索</a><a class="back" href="../index.html">← 首页</a></div>
+  <button class="tbtn" id="theme">◐</button>
+</div>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="kicker">HANDS-ON · 8 个实验</div>
+    <h1>跑一遍，比读十遍有用。</h1>
+    <p>
+      每个实验都是独立可运行的目录，有自己的 README 和<b>验收标准</b>。
+      跑完不算完成，能看到"预期的现象"才算。
+    </p>
+    <div class="setup">
+      <b>环境准备</b>
+      <div class="req">
+        <span>系统 <b>Linux / WSL2</b></span>
+        <span>CPU <b>2 核</b></span>
+        <span>内存 <b>4 GB</b>（K8s 实验建议 8 GB）</span>
+        <span>磁盘 <b>15 GB</b></span>
+      </div>
+      <pre><code># 一条命令检查缺什么
+bash 00-setup/check-env.sh</code></pre>
+    </div>
+  </section>
+
+  <!-- 1 -->
+  <section class="lab">
+    <div class="lab-h"><span class="lab-no">01</span><h2>Linux 排查基本功</h2></div>
+    <p class="lab-d">
+      四个脚本覆盖值班最常遇到的四类问题：整体体检、网络不通、磁盘满、端口占用。
+      不是背命令，是形成"先看什么、再看什么"的顺序。
+    </p>
+    <div class="lab-meta"><span>目录 <em>01-linux/</em></span><span>4 个脚本</span><span>3 个自造故障练习</span><span>约 0.5 天</span></div>
+    <pre><code>bash 01-linux/check.sh              # 30 秒看清一台机器
+bash 01-linux/net.sh host.com 443   # 网络四问
+bash 01-linux/disk.sh /             # 磁盘去哪了
+bash 01-linux/port.sh 8080          # 端口被谁占了</code></pre>
+    <div class="check">
+      <b>验收标准</b>
+      <ul>
+        <li>能不看答案说出「load 12 但 CPU 只有 5%」的三种原因</li>
+        <li>能解释 <code>df</code> 和 <code>du</code> 对不上的两个原因</li>
+        <li>知道 <code>0.0.0.0</code> 和 <code>127.0.0.1</code> 的区别意味着什么</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="lab">
+    <div class="lab-h"><span class="lab-no">02</span><h2>Docker 镜像瘦身</h2></div>
+    <p class="lab-d">
+      同一个 Python 应用，先用"反面教材"构建一次（约 1GB），再用优化版（约 130MB）。
+      差距 8 倍，生产环境里这就是拉镜像 3 分钟和 20 秒的区别。
+    </p>
+    <div class="lab-meta"><span>目录 <em>02-docker/</em></span><span>1 个应用 · 2 个 Dockerfile</span><span>约 1 天</span></div>
+    <pre><code>cd 02-docker
+docker build -f Dockerfile.naive -t demo-api:naive .   # 1.0GB
+docker build -t demo-api:1.0 .                        # 130MB
+docker run -d -p 8000:8000 --name demo demo-api:1.0
+curl localhost:8000/healthz</code></pre>
+    <div class="check">
+      <b>验收标准</b>
+      <ul>
+        <li>镜像小于 150MB，且 <code>docker exec demo id</code> 显示非 root</li>
+        <li><code>docker stop</code> 在 2 秒内完成（信号直达进程）</li>
+        <li>能说出反面教材里 5 个错误分别错在哪</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="lab">
+    <div class="lab-h"><span class="lab-no">03</span><h2>Compose 起全栈</h2></div>
+    <p class="lab-d">
+      web + api + postgres + redis，四个服务按正确顺序启动。
+      重点不是"能起来"，而是<b>只有入口暴露</b>、数据能持久化、服务名能互通。
+    </p>
+    <div class="lab-meta"><span>目录 <em>03-compose/</em></span><span>4 个服务</span><span>约 1 天</span></div>
+    <pre><code>cd 03-compose
+docker compose up -d --build
+docker compose ps          # 四个都应该是 healthy
+# 浏览器打开 http://localhost:8080</code></pre>
+    <div class="check">
+      <b>验收标准</b>
+      <ul>
+        <li><code>curl localhost:8000</code> 失败 —— API 没暴露，只能走 Nginx</li>
+        <li><code>down</code> 后 <code>up</code> 数据还在，<code>down -v</code> 后消失</li>
+        <li>能解释 <code>service_started</code> 和 <code>service_healthy</code> 的差别</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="lab">
+    <div class="lab-h"><span class="lab-no">04</span><h2>K8s 部署 + 故意搞坏 5 次</h2></div>
+    <p class="lab-d">
+      用 kind 起 3 节点集群，部署一套带探针、资源限制、PDB、HPA 的完整应用，
+      然后逐个制造 ImagePullBackOff、CrashLoopBackOff、Pending、0/1、OOMKilled。
+    </p>
+    <div class="lab-meta"><span>目录 <em>04-k8s/</em></span><span>kustomize base + overlay</span><span>5 个故障剧本</span><span>约 2 天</span></div>
+    <pre><code>cd 04-k8s
+kind create cluster --config kind-config.yaml --name lab
+kind load docker-image demo-api:1.0 --name lab
+kubectl apply -k overlays/dev
+kubectl get pods -n demo -w</code></pre>
+    <div class="check">
+      <b>验收标准</b>
+      <ul>
+        <li>五个故障都能不看答案、5 分钟内定位</li>
+        <li>滚动更新期间持续 <code>curl</code> 无失败请求</li>
+        <li>能默写「状态 → 卡在哪 → 先看什么」那张表</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="lab">
+    <div class="lab-h"><span class="lab-no">05</span><h2>三份等价的 CI/CD 流水线</h2></div>
+    <p class="lab-d">
+      同一个流水线，用 GitHub Actions、GitLab CI、Jenkins 各写一遍。
+      看懂它们的差异，比背某一个工具的语法有用得多。
+    </p>
+    <div class="lab-meta"><span>目录 <em>05-cicd/</em></span><span>3 份配置</span><span>约 1 天</span></div>
+    <pre><code># 四个阶段：test → build → smoke → deploy
+cp 05-cicd/github/ci.yml .github/workflows/
+# 需要配 secret: KUBE_CONFIG = base64 -w0 ~/.kube/config</code></pre>
+    <div class="check">
+      <b>验收标准</b>
+      <ul>
+        <li>故意写出语法错误，流水线在 test 阶段就失败（不是到部署才失败）</li>
+        <li>能指出三份文件里"失败自动回滚"分别写在哪</li>
+        <li>理解为什么要用 commit sha 做 tag 而不是 latest</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="lab">
+    <div class="lab-h"><span class="lab-no">06</span><h2>监控、日志与告警</h2></div>
+    <p class="lab-d">
+      Prometheus + Grafana + Loki + Alertmanager 全套，仪表盘和数据源自动加载。
+      重点是那 10 条告警规则 —— 每条都写了"为什么值得半夜叫醒人"。
+    </p>
+    <div class="lab-meta"><span>目录 <em>06-observability/</em></span><span>8 个容器</span><span>10 条告警规则</span><span>约 1.5 天</span></div>
+    <pre><code>cd 06-observability
+docker compose up -d
+# Grafana   http://localhost:3000   admin/admin
+# Prometheus http://localhost:9090</code></pre>
+    <div class="check">
+      <b>验收标准</b>
+      <ul>
+        <li>能不看笔记写出「错误率」和「P95 延迟」两条 PromQL</li>
+        <li>制造一次错误率飙升，<code>HighErrorRate</code> 进入 firing</li>
+        <li>自己新增一条规则，改 yml → reload → 在 Alerts 页看到它</li>
+        <li>能说出为什么「CPU 80%」不该告警</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="lab">
+    <div class="lab-h"><span class="lab-no">07</span><h2>Ansible 幂等配置</h2></div>
+    <p class="lab-d">
+      写一个 playbook 装 nginx、建用户、配站点。
+      判断会不会 Ansible 的唯一标准：<b>跑第二次必须 changed=0</b>。
+    </p>
+    <div class="lab-meta"><span>目录 <em>07-ansible/</em></span><span>1 个 role</span><span>约 1 天</span></div>
+    <pre><code>cd 07-ansible
+ansible-playbook site.yml --check --diff   # 先演练
+ansible-playbook site.yml                  # 第一次 changed=7
+ansible-playbook site.yml                  # 第二次 changed=0 ← 这才对</code></pre>
+    <div class="check">
+      <b>验收标准</b>
+      <ul>
+        <li>第二次执行 <code>changed=0</code></li>
+        <li>模板写错时 playbook 失败，但线上 nginx 不受影响（validate 生效）</li>
+        <li>能解释 handler 为什么能让"改 5 个文件"只重启 1 次</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section class="lab">
+    <div class="lab-h"><span class="lab-no">08</span><h2>日常运维脚本</h2></div>
+    <p class="lab-d">
+      四个值班最常用的脚本：批量健康检查、MySQL 备份（带校验）、日志清理（默认 dry-run）、
+      发布脚本（失败自动回滚）。
+    </p>
+    <div class="lab-meta"><span>目录 <em>scripts/</em></span><span>4 个脚本</span></div>
+    <pre><code>bash scripts/healthcheck.sh https://a.com/healthz
+DB_PASS=xxx bash scripts/backup-mysql.sh
+bash scripts/log-clean.sh /var/log 7          # 只报告
+bash scripts/log-clean.sh /var/log 7 --yes    # 真删</code></pre>
+    <div class="check danger">
+      <b>安全提醒</b>
+      <ul>
+        <li>清理类脚本默认 dry-run，必须显式 <code>--yes</code> 才删</li>
+        <li>不要在个人电脑的 Desktop / Downloads 上跑清理脚本</li>
+        <li>备份脚本的密码走环境变量，不要写进文件</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <h3>目录结构</h3>
+    <div class="tree">ops-labs/
+├── README.md              总索引与学习节奏
+├── 00-setup/check-env.sh  环境自检
+├── 01-linux/              4 个排查脚本 + 3 个自造故障练习
+├── 02-docker/             应用 + 优化版/反面教材 Dockerfile
+├── 03-compose/            全栈编排 + nginx + init.sql
+├── 04-k8s/                kustomize base/overlay + kind 配置
+├── 05-cicd/               GitHub / GitLab / Jenkins 三份流水线
+├── 06-observability/      Prometheus + Grafana + Loki + 告警规则
+├── 07-ansible/            role + playbook + 模板
+└── scripts/               巡检 / 备份 / 清理 / 发布</div>
+    <p style="margin-top:22px">
+      每个目录都有自己的 README，包含完整步骤、验收标准和「常见报错」。
+      遇到问题先看「常见报错」那一节，80% 的坑都写在里面。
+    </p>
+  </footer>
+</main>
+
+<script>
+const root = document.documentElement;
+const saved = localStorage.getItem('kb-theme');
+if (saved) root.dataset.theme = saved;
+document.getElementById('theme').onclick = () => {
+  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('kb-theme', root.dataset.theme);
+};
+</script>
+</body>
+</html>

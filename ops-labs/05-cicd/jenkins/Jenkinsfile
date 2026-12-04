@@ -1,0 +1,113 @@
+// Jenkins 声明式流水线 —— 与前两份等价
+// 放到仓库根目录，文件名 Jenkinsfile
+// 需要 Jenkins 安装：Docker Pipeline、Kubernetes CLI、Credentials Binding 插件
+
+pipeline {
+    agent any
+
+    options {
+        timeout(time: 20, unit: 'MINUTES')      // 防止卡死占住 executor
+        buildDiscarder(logRotator(numToKeepStr: '20'))
+        disableConcurrentBuilds()               // 同一分支不并发部署
+        timestamps()
+    }
+
+    environment {
+        REGISTRY   = 'registry.example.com'
+        IMAGE      = "${REGISTRY}/demo/demo-api"
+        TAG        = "${env.GIT_COMMIT ?: 'latest'}.take(7)"
+        KUBECONFIG_CRED = 'kubeconfig-staging'
+    }
+
+    stages {
+        stage('检出') {
+            steps {
+                checkout scm
+                sh 'git rev-parse --short HEAD'
+            }
+        }
+
+        stage('测试') {
+            steps {
+                sh '''
+                  python3 -m compileall -q app/
+                  if [ -d tests ]; then pip install -q pytest && pytest -q; fi
+                '''
+            }
+            post {
+                always { junit allowEmptyResults: true, testResults: 'reports/*.xml' }
+            }
+        }
+
+        stage('构建镜像') {
+            steps {
+                script {
+                    docker.withRegistry("https://${REGISTRY}", 'registry-creds') {
+                        def img = docker.build("${IMAGE}:${TAG}")
+                        img.push()
+                        img.push('latest')
+                    }
+                }
+            }
+        }
+
+        stage('镜像冒烟') {
+            steps {
+                sh """
+                  docker run -d --rm --name smoke-${BUILD_NUMBER} -p 18000:8000 ${IMAGE}:${TAG}
+                  sleep 3
+                  curl -fsS http://127.0.0.1:18000/healthz || (docker logs smoke-${BUILD_NUMBER}; exit 1)
+                  docker stop smoke-${BUILD_NUMBER}
+                """
+            }
+        }
+
+        stage('部署') {
+            when { branch 'main' }
+            steps {
+                withCredentials([file(credentialsId: env.KUBECONFIG_CRED, variable: 'KUBECONFIG')]) {
+                    sh """
+                      kubectl set image deploy/demo-api -n demo api=${IMAGE}:${TAG}
+                      kubectl rollout status deploy/demo-api -n demo --timeout=120s
+                    """
+                }
+            }
+            post {
+                failure {
+                    withCredentials([file(credentialsId: env.KUBECONFIG_CRED, variable: 'KUBECONFIG')]) {
+                        sh 'kubectl rollout undo deploy/demo-api -n demo || true'
+                    }
+                }
+            }
+        }
+
+        stage('冒烟测试') {
+            when { branch 'main' }
+            steps {
+                withCredentials([file(credentialsId: env.KUBECONFIG_CRED, variable: 'KUBECONFIG')]) {
+                    sh '''
+                      kubectl port-forward -n demo svc/demo-api 18001:80 &
+                      PF=$!
+                      sleep 3
+                      curl -fsS http://127.0.0.1:18001/api/items | head -c 200
+                      kill $PF
+                    '''
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "部署成功：${IMAGE}:${TAG}"
+        }
+        failure {
+            // 这里接钉钉/企业微信/邮件通知
+            echo "流水线失败，请检查：${env.BUILD_URL}"
+        }
+        always {
+            sh 'docker rmi -f $(docker images -q ${IMAGE}) 2>/dev/null || true'
+            cleanWs()
+        }
+    }
+}

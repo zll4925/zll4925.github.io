@@ -1,0 +1,70 @@
+# 告警路由：谁能收到、多久收到、重复几次
+# 核心概念：
+#   route     决策树，按 label 匹配
+#   receiver  接收端（邮件/钉钉/企微/webhook）
+#   group_by  同类告警合并，避免一次故障发 200 条
+#   inhibit   抑制规则：A 发生时，B 就别发了
+
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: default
+  group_by: ["alertname", "instance"]   # 同一条告警的不同实例合并
+  group_wait: 30s                       # 第一次等 30 秒，看有没有更多同类
+  group_interval: 5m                    # 同一组的新告警，5 分钟后再发
+  repeat_interval: 4h                   # 没恢复就每 4 小时提醒一次（别设太短）
+
+  routes:
+    # 严重告警：立刻发，走值班通道
+    - matchers: ['severity="critical"']
+      receiver: oncall
+      group_wait: 10s
+      repeat_interval: 1h
+
+    # 业务告警：发给业务负责人，不惊动值班
+    - matchers: ['alertname=~"NoNewData|QueueBacklog"']
+      receiver: business
+      repeat_interval: 12h
+
+    # 测试/演练的告警直接丢弃
+    - matchers: ['env="test"']
+      receiver: blackhole
+
+receivers:
+  - name: default
+    webhook_configs:
+      - url: "http://host.docker.internal:5001/webhook"
+        send_resolved: true
+
+  - name: oncall
+    webhook_configs:
+      - url: "http://host.docker.internal:5001/webhook/critical"
+        send_resolved: true
+        max_alerts: 10
+    # 真实环境换成钉钉/企业微信/飞书，或邮件：
+    # email_configs:
+    #   - to: "oncall@example.com"
+    #     from: "alert@example.com"
+    #     smarthost: "smtp.example.com:587"
+    #     auth_username: "alert@example.com"
+    #     auth_password_file: "/etc/alertmanager/smtp.pass"
+
+  - name: business
+    webhook_configs:
+      - url: "http://host.docker.internal:5001/webhook/business"
+        send_resolved: true
+
+  - name: blackhole
+
+# 抑制规则：源头故障时，别让衍生告警刷屏
+inhibit_rules:
+  # 实例彻底挂了，就别再报它的 CPU/内存/磁盘了
+  - source_matchers: ['alertname="InstanceDown"']
+    target_matchers: ['severity=~"warning|critical"']
+    equal: ["instance"]
+
+  # 磁盘要满了，就别同时报"磁盘使用率高"
+  - source_matchers: ['alertname="DiskWillFillIn4Hours"']
+    target_matchers: ['alertname="DiskUsageHigh"']
+    equal: ["instance", "mountpoint"]

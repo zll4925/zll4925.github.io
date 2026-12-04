@@ -1,0 +1,35 @@
+# ---- PDF 不进 Git（79.6 MB，用 Releases 或后续需要时再发布）----
+*.pdf
+
+# ---- 构建与开发临时文件 ----
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+*.log
+*.tmp
+_chk*.js
+_s*.png
+_t*.html
+_dom.html
+
+# ---- 编辑器 ----
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# ---- 构建产物 ----
+_site/
+*.zip
+
+# ---- WorkBuddy 本地数据 ----
+.workbuddy/
+
+# ---- 实验目录里的运行产物 ----
+**/__pycache__/
+model-labs/**/*.pyc
+*.sqlite
+*.db

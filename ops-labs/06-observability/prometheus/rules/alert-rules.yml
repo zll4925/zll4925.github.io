@@ -1,0 +1,171 @@
+# ============================================================
+# 告警规则 —— 每条都写清"为什么值得半夜叫醒人"
+# 设计原则：
+#   1. 只对"用户能感知的"和"即将不可逆的"告警
+#   2. 必须带 for，抖动不告警
+#   3. 必须能在 runbook 里写下一步动作
+# ============================================================
+groups:
+  # ---------- 可用性 ----------
+  - name: availability
+    interval: 30s
+    rules:
+      - alert: InstanceDown
+        expr: up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "实例 {{ $labels.instance }} 抓取失败"
+          description: "已持续 2 分钟。可能是进程挂了、端口不通、或网络隔离。"
+          runbook: |
+            1) curl http://{{ $labels.instance }}/metrics
+            2) 本机 ss -lntp | grep <port>
+            3) 看该实例的日志尾部
+
+      - alert: TargetFlapping
+        # 5 分钟内状态变了 4 次以上 —— 比彻底挂了更危险，说明在反复重启
+        expr: changes(up[5m]) > 4
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.instance }} 状态反复变化"
+          description: "说明在重启循环，不是简单的宕机。优先看 CrashLoop 原因。"
+
+  # ---------- 应用层：黄金信号 ----------
+  - name: application
+    interval: 30s
+    rules:
+      - alert: HighErrorRate
+        # 5xx 占比 > 5%，持续 5 分钟
+        expr: |
+          sum(rate(http_requests_total{job="demo-api"}[5m]))
+          and
+          (
+            sum(rate(http_errors_total{job="demo-api"}[5m]))
+            / sum(rate(http_requests_total{job="demo-api"}[5m])) > 0.05
+          )
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "接口错误率超过 5%"
+          description: "当前错误率 {{ $value | humanizePercentage }}。先看是哪个下游挂了，不要急着重启。"
+
+      - alert: HighLatencyP95
+        # 用 histogram_quantile 算 P95。注意：分位数不能跨实例平均
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(http_request_duration_seconds_bucket{job="demo-api"}[5m]))
+          ) > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "P95 延迟超过 1 秒"
+          description: "当前 {{ $value }}s。看是 CPU 饱和、下游慢、还是锁等待。"
+
+      - alert: TrafficDrop
+        # 流量骤降 70% —— 比错误率更能反映"用户跑了"
+        expr: |
+          sum(rate(http_requests_total{job="demo-api"}[10m]))
+          < 0.3 * sum(rate(http_requests_total{job="demo-api"}[10m] offset 1d))
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "流量比昨天同时段下降 70%"
+          description: "先排除是不是上游 DNS/LB 出问题，再怀疑业务。"
+
+  # ---------- 主机层：USE 方法 ----------
+  - name: host
+    interval: 30s
+    rules:
+      - alert: DiskWillFillIn4Hours
+        # 用线性回归预测 4 小时内是否写满 —— 比"使用率>90%"更有用
+        expr: |
+          predict_linear(node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"}[6h], 4*3600) < 0
+          and
+          node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"} > 0
+        for: 15m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.mountpoint }} 预计 4 小时内写满"
+          description: "当前剩余 {{ $value | humanize1024 }}B。立刻查大文件：du -xhd2 / | sort -rh | head"
+
+      - alert: MemoryPressure
+        # 可用内存 < 10%，且持续 —— 单看 free 会把 cache 算成已用
+        expr: |
+          node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.10
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "可用内存不足 10%"
+          description: "{{ $value | humanizePercentage }}。注意：OOM 前 10 分钟通常会有明显征兆。"
+
+      - alert: OOMKilled
+        # 容器被 OOM 杀掉（cadvisor 暴露的重启计数 + 原因）
+        expr: |
+          increase(container_oom_events_total[10m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "容器 {{ $labels.name }} 发生 OOM"
+          description: "超过 memory limit 被 cgroup 杀掉。要么调大 limit，要么修内存泄漏，不要删 limit。"
+
+      - alert: CPUThrottling
+        # 容器被 CPU 限流 —— 表现是"延迟高但 CPU 不高"，最容易误判
+        expr: |
+          sum by (container) (rate(container_cpu_cfs_throttled_periods_total[5m]))
+          / sum by (container) (rate(container_cpu_cfs_periods_total[5m])) > 0.25
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "容器 {{ $labels.container }} 有 25% 的时间被 CPU 限流"
+          description: "CPU limit 设得太低。延迟会莫名其妙变高，但 CPU 使用率看着正常。"
+
+      - alert: HighLoadButLowCPU
+        # load 高但 CPU 闲 —— IO 或锁的问题，这条能帮你少走很多弯路
+        expr: |
+          node_load1 / count without (cpu, mode) (node_cpu_seconds_total{mode="idle"}) > 2
+          and
+          avg without (cpu) (rate(node_cpu_seconds_total{mode="idle"}[5m])) > 0.6
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "load 高但 CPU 空闲 —— 大概率是 IO 阻塞"
+          description: "查 iowait：rate(node_cpu_seconds_total{mode='iowait'}[5m])，再看磁盘 await。"
+
+  # ---------- 业务层：只有你知道什么算异常 ----------
+  - name: business
+    interval: 60s
+    rules:
+      - alert: NoNewData
+        # 10 分钟没有任何新数据写入 —— 比任何技术指标都更接近"业务挂了"
+        expr: |
+          increase(items_created_total{job="demo-api"}[10m]) == 0
+          and
+          increase(http_requests_total{job="demo-api"}[10m]) > 0
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "有请求但没有新数据写入"
+          description: "接口在响应，但业务没进展。检查写库是否失败、是否被限流。"
+
+      - alert: QueueBacklog
+        # 队列堆积（如果有 Kafka/RabbitMQ，指标名按实际替换）
+        expr: |
+          kafka_consumergroup_lag > 10000
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "消费组 {{ $labels.consumergroup }} 堆积 {{ $value }} 条"
+          description: "先看消费者是否存活，再看单条处理耗时是否变长。"

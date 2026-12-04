@@ -1,0 +1,23 @@
+# 开发环境的差异化配置（strategic merge patch）
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-api
+  namespace: demo
+spec:
+  template:
+    metadata:
+      annotations:
+        configmap/checksum: "dev-v1"
+    spec:
+      containers:
+        - name: api
+          env:
+            - name: LOG_LEVEL
+              value: debug
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
